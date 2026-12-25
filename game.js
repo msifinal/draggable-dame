@@ -57,6 +57,11 @@
   // It is capped so a puppet released head-down rights itself smoothly
   // instead of snapping back.
   const MAX_RIGHTING_TORQUE = 6.0e6;
+  // One full turn in radians. The torso rights itself to the nearest upright
+  // angle (a whole number of turns), so a puppet that was flipped over the
+  // top keeps turning the way it was turned instead of swinging back the
+  // long way.
+  const FULL_TURN = Math.PI * 2;
 
   // Sleep thresholds keep the page quiet when nothing moves.
   const SLEEP_MOTION = 0.12;
@@ -132,7 +137,7 @@
   const PINK_BODY_DEFS = {
     torso:    { cx: 230, cy: 300, ext: [52, 62],   mass: 5.0, rg: 50, freq: 55, zeta: 0.8 },
     head:     { cx: 230, cy: 155, ext: [108, 108], mass: 3.8, rg: 64, freq: 0,  zeta: 0 },
-    hairBack: { cx: 306, cy: 300, ext: [74, 90],   mass: 1.5, rg: 72, freq: 0,  zeta: 0 },
+    hairBack: { cx: 320, cy: 330, ext: [62, 78],   mass: 1.5, rg: 58, freq: 0,  zeta: 0 },
     clips:    { cx: 144, cy: 64,  ext: [46, 54],   mass: 0.5, rg: 24, freq: 0,  zeta: 0 },
     armL:     { cx: 111, cy: 314, ext: [74, 72],   mass: 0.8, rg: 56, freq: 0,  zeta: 0, gravity: true },
     armR:     { cx: 349, cy: 314, ext: [74, 72],   mass: 0.8, rg: 56, freq: 0,  zeta: 0, gravity: true },
@@ -525,7 +530,8 @@
         // their rest angle through their joint hinges, so they follow the
         // body and swing as arms, hands, hips, legs and head.
         if (body.kAng > 0 && !holding) {
-          const upright = -(body.kAng * body.a + body.cAng * body.omega);
+          const nearestUpright = Math.round(body.a / FULL_TURN) * FULL_TURN;
+          const upright = -(body.kAng * (body.a - nearestUpright) + body.cAng * body.omega);
           body.torque += clamp(upright, -MAX_RIGHTING_TORQUE, MAX_RIGHTING_TORQUE);
         }
 

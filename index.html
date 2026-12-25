@@ -84,21 +84,14 @@
           <path d="M 32.6 12.6 Q 32.8 8 35 5.2 Q 36.4 3.8 38 4.8 L 35.4 12.8 Z" fill="#7a3b30"/>
           <path d="M 35 12.6 L 38 5.2 Q 40.8 4.2 42.6 7.2 Q 43.8 9.4 43.4 12.2 Z" fill="#6d3028"/>
           <path d="M 24 8 C 33 8 39.6 14 40 22 C 40.4 29 38.4 36 35 40.6 L 31.4 37.4 L 17.4 37.8 L 14.6 40.8 C 11 36 8.6 29 8.4 22.4 C 8.2 14 15 8 24 8 Z" fill="#632b24"/>
-          <path d="M 14 19 C 17 17.6 21 17.8 24 18.6 C 28.6 19.8 32.4 22.2 33.4 26 L 31.4 32.2 C 30.4 34.4 28.4 35.4 26 35.2 L 17.6 34.4 C 14.6 34 12.6 31.6 12.6 28.6 L 12.4 21 C 12.4 20 13 19.3 14 19 Z" fill="#fbf6d7"/>
-          <path d="M 15 24.4 Q 17.6 27 20.4 24.6 L 21 26.8" stroke-width="1.9"/>
-          <path d="M 24.2 24.6 Q 27.2 27.6 30.6 24.8 L 31.6 27" stroke-width="1.9"/>
-          <ellipse cx="19.2" cy="30.6" rx="1.8" ry="2.9" transform="rotate(28 19.2 30.6)" fill="#fbf6d7" stroke-width="1.7"/>
+          <path d="M 14 20 C 15.4 15 18.6 12 23.4 10.6" stroke="#9b5141" stroke-width="2" opacity=".55"/>
         </svg>
       </button>
       <button class="switch" type="button" data-puppet="pixie" aria-label="Show Pixie" aria-pressed="false">
         <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#0b0f11" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
           <ellipse cx="36" cy="33.6" rx="6.6" ry="8.4" transform="rotate(12 36 33.6)" fill="#d965aa"/>
           <circle cx="25.4" cy="24" r="15.4" fill="#ef82c0"/>
-          <path d="M 16.6 23.8 L 34.2 23.8 Q 34.6 30 31.8 34 Q 28.8 37 25.4 37 Q 22 37 19 34 Q 16.2 30 16.6 23.8 Z" fill="#fbf6d7"/>
-          <path d="M 19.4 24.6 C 18.6 28 19.2 31 21.4 32.2 C 23 33 24.6 32.4 25.2 31 C 24.8 29.2 25 26.8 25.2 24.6 Z" fill="#fbf6d7" stroke-width="1.9"/>
-          <path d="M 31.4 24.6 C 32.2 28 31.6 31 29.4 32.2 C 27.8 33 26.2 32.4 25.6 31 C 26 29.2 25.8 26.8 25.6 24.6 Z" fill="#fbf6d7" stroke-width="1.9"/>
-          <path d="M 13.6 25 L 23.2 23.6 L 25.4 21.4 L 27.6 23.6 L 37.2 25" stroke-width="1.9"/>
-          <ellipse cx="24.8" cy="35" rx="1.4" ry="2.4" transform="rotate(22 24.8 35)" fill="#0b0f11" stroke="none"/>
+          <path d="M 29.6 13.4 Q 34.6 15 37 19.8" stroke="#ffd4ec" stroke-width="2" opacity=".6"/>
           <path d="M 3.6 6.6 L 14.6 11.6 L 11.6 16 Z" fill="#23262a"/>
           <path d="M 14.8 0.6 L 18.6 13 L 13.6 15.8 Z" fill="#23262a"/>
           <circle cx="14.2" cy="14.4" r="4.2" fill="#23262a"/>
@@ -294,9 +287,11 @@
       </g>
 
       <g class="puppet puppet--pixie">
-        <!-- Long pink hair hangs behind the body; lowest layer. -->
+        <!-- Pink back hair hangs behind the body; lowest layer. From the comic:
+             a rounded mass that shows behind the right shoulder and arm and
+             bulges out beside the torso down to the right hip. -->
         <g class="body body--p-hair-back" data-puppet="pixie" data-body="hairBack">
-          <ellipse cx="306" cy="300" rx="68" ry="86" transform="rotate(12 306 300)" fill="url(#pPink)"/>
+          <path d="M 270 250 C 286 252 306 260 326 276 C 350 284 368 300 374 322 C 378 333 380 346 377 358 C 374 373 368 386 358 395 C 352 400 344 401 336 398 C 322 392 306 376 294 354 C 280 330 268 300 270 282 C 271 270 271 258 270 250 Z" fill="url(#pPink)"/>
         </g>
 
         <!-- Yellow cone legs with a rolled top rim. -->
@@ -334,24 +329,33 @@
           <path d="M 192 250 Q 230 242 268 250 Q 276 254 274 264 L 262 301 Q 258 307 250 307 L 210 307 Q 202 307 198 301 L 186 264 Q 184 254 192 250 Z" fill="url(#pRed)"/>
         </g>
 
-        <!-- Round pink hair ball with a big cream face and droopy closed eyes. -->
+        <!-- Pink hair with a big cream face and droopy closed eyes. The hair is
+             not a plain circle; it is measured from the comic. The dome's top
+             sits right of center, the right side pulls in below the cheek, the
+             small cheek lobe is part of the hair at the lower left, and the
+             bottom edge rests on the red top. -->
         <g class="body body--p-head" data-puppet="pixie" data-body="head">
-          <circle cx="148" cy="234" r="22" fill="url(#pPink)"/>
-          <circle cx="230" cy="155" r="101" fill="url(#pPink)"/>
+          <path d="M 245 50 C 270 50 294 58 313 77 C 330 94 336 120 335 145 C 334 162 329 177 322 192 C 316 205 306 217 296 228 C 289 234 281 241 274 247 C 272 249 270 250 268 250 Q 230 242 192 250 C 180 250.5 165 250 150 247.5 C 140 245 131 240 127 234 C 123.5 229 123 222 126 216 C 129 212 133 210 137 209 L 143 206 C 138 196 134 186 131 177 C 127 167 125 157 124.5 148 C 124 138 127 126 132 118 C 137 108 147 97 160 86 C 176 76 192 65 210 57 C 220 52.5 233 50 245 50 Z" fill="url(#pPink)"/>
           <path d="M 262 80 Q 300 92 317 124" fill="none" stroke="#ffd4ec" stroke-width="7" opacity=".5"/>
 
-          <path d="M 162 124 L 298 124 Q 302 170 290 200 Q 270 230 230 230 Q 190 230 170 200 Q 158 170 162 124 Z" fill="url(#skin)"/>
+          <!-- Cream face: fills the ball's lower part from left edge to right edge. -->
+          <path d="M 149 131 C 148.5 140 147.5 150 148.5 162 C 149.5 172 151 179 153.5 186 C 157 194 163 202.5 170 210 C 181 222 197 231.5 211 234.8 C 217 236 224 236.3 230 236.3 C 243 236.3 256 233 268 226.5 C 280 220 290 210 296.5 200 C 302.5 190 305.5 179 306.5 169 C 307.5 162 307.5 148 306 141 L 305.8 140.4 C 303.5 138.2 299.5 136.3 295.7 135.3 C 293.5 133.6 291.8 132.2 290.6 131.3 C 288.5 127.9 287 125.8 285.6 124.2 C 283.5 121.8 281.8 120.9 280.5 120.2 C 278.6 118.7 277 117.6 275.5 116.6 C 272.2 114.6 270 114 267.4 114.1 C 264.6 114.3 262.3 115.3 260.3 116.1 C 258.3 117 256.6 117.5 255.3 118.1 C 252.8 119.3 250.8 120.8 249.2 122.2 L 246.2 124.7 C 244 122.8 242 122.2 240.1 121.7 L 230.5 120.7 L 226 112.6 L 218.9 120.7 L 184.6 120.7 C 171 123.5 158 127.5 149 131 Z" fill="url(#skin)" stroke="none"/>
 
-          <g class="face" fill="url(#skin)" stroke-width="4.6">
-            <path d="M 181 126 C 173 158 177 184 194 194 C 208 201 223 198 230 186 C 225 170 226 146 229 126 Z"/>
-            <path d="M 279 126 C 287 158 283 184 266 194 C 252 201 237 198 230 186 C 235 170 234 146 231 126 Z"/>
-          </g>
           <g class="face" fill="none" stroke-width="4.6">
-            <path d="M 220 167 L 212 186"/>
-            <path d="M 240 167 L 248 186"/>
-            <path d="M 146 132 Q 188 124 222 124 L 230 115 L 238 124 Q 272 124 314 132"/>
-            <ellipse cx="224" cy="212" rx="6" ry="11" transform="rotate(22 224 212)" fill="#0b0f11" stroke="none"/>
+            <!-- Face outline and hairline: sharp peak near the middle, arc on the
+                 right, then the lock line down the right side of the face. -->
+            <path d="M 149 131 C 148.5 140 147.5 150 148.5 162 C 149.5 172 151 179 153.5 186 C 157 194 163 202.5 170 210 C 181 222 197 231.5 211 234.8 C 217 236 224 236.3 230 236.3 C 243 236.3 256 233 268 226.5 C 280 220 290 210 296.5 200 C 302.5 190 305.5 179 306.5 169 C 307.5 162 307.5 148 306 141 L 305.8 140.4 C 303.5 138.2 299.5 136.3 295.7 135.3 C 293.5 133.6 291.8 132.2 290.6 131.3 C 288.5 127.9 287 125.8 285.6 124.2 C 283.5 121.8 281.8 120.9 280.5 120.2 C 278.6 118.7 277 117.6 275.5 116.6 C 272.2 114.6 270 114 267.4 114.1 C 264.6 114.3 262.3 115.3 260.3 116.1 C 258.3 117 256.6 117.5 255.3 118.1 C 252.8 119.3 250.8 120.8 249.2 122.2 L 246.2 124.7 C 244 122.8 242 122.2 240.1 121.7 L 230.5 120.7 L 226 112.6 L 218.9 120.7 L 184.6 120.7 C 171 123.5 158 127.5 149 131"/>
+            <path d="M 246.2 124.7 C 249.5 123.6 252.5 123.5 255.3 123.7 C 257.2 123.9 258.8 124.3 260.3 124.7 C 263.8 125.6 267.4 126.3 270.4 126.7 C 272.2 127 274 127.5 275.5 128.2 C 277.3 128.9 279 129.7 280.5 130.3 C 283.6 131.4 287.4 131.8 290.6 131.3"/>
+            <path d="M 305.8 140.4 C 308.6 144.2 310.8 150 311.3 156.5 C 311.6 161.5 311 168 310 173 C 309.4 176.5 309 181 308 185.5 C 307.2 188.6 305.4 191.8 303.5 195 C 301 199 298.6 202.4 296.5 206.5 C 295 209.5 293.6 212.6 291.2 215.6 C 289 218.4 286.6 221.5 287.4 224.4 C 288 226.2 290.6 226.6 293.4 226"/>
+
+            <!-- Droopy closed eyes: the left eye touches the hairline, the right
+                 eye is larger. The two inner ends almost meet at the center. -->
+            <path d="M 211.3 122 C 201 125 188 127 182 131.5 C 177 136 175.5 146 175.5 155 C 175.5 165 176.5 173 180 180 C 184 190 193 196.5 202.5 196.5 C 211 196.5 218 192 223 185"/>
+            <path d="M 233.6 184.3 C 235.2 190.8 240 196.2 246.5 199 C 250.5 200.5 255 200.8 259.5 200.4 C 265.5 199.7 272 196.5 277.5 192 C 283.5 186.8 289.3 178.5 292.5 168.5 C 294.3 162.5 296.2 156 296.2 150.5 C 296.2 148.2 296 146.2 295.4 144.6"/>
+            <path d="M 222 166 C 220 173 217 182 215 190.5"/>
+            <path d="M 267 176.5 C 264.5 182 261.5 187.5 258.8 192.5"/>
           </g>
+          <ellipse cx="224.9" cy="217.3" rx="6.6" ry="11.4" transform="rotate(31 224.9 217.3)" fill="#0b0f11" stroke="none"/>
         </g>
 
         <g class="body body--p-hand-l" data-puppet="pixie" data-body="handL">
