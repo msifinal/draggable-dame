@@ -54,8 +54,20 @@ Each move below is a real pointer or touch drag, and each starts from a fresh pa
 
 Stretch is the gap between the two pivot points of a joint, in screen pixels. Angles are measured from the rendered part transforms. The head drag, chest form drag, left leg drag and paused-frame checks from the earlier run were not repeated. The held poses were checked by these numbers and by screenshots of the right-hand hold (desktop and phone), the right-leg hold and the rest pose on desktop; the motion itself was not watched by eye.
 
+## Second puppet (Pixie)
+
+Pixie is the pink-haired woman from the right half of the reference comic. She stands to the right of Dame. Both puppets use the same scale and the same physics. A drag on one puppet does not move the other. The scene is smaller so both fit: at 1440 × 810 the scale is the same as before (0.72), and on the phone it is 0.34 instead of 0.6.
+
+| Check | Pass looks like | Result |
+|-------|-----------------|--------|
+| Character match | Round pink hair ball with a long pink hair section hanging behind the body, a black bead with two thin spikes on the top left, a big cream face with two large droopy closed eyes and a small oval mouth, a small red top, a slanted cream midriff, thin cream cone arms with rolled shoulder caps and oval hands, two big yellow egg hips, and yellow cone legs with a rolled top rim. | **Pass.** 12 rigid parts in the same geometric style and drawn outline. Drawn from a close look at the character in the reference comic. |
+| Rest pose | Both thin arms hang down as mirror images. | **Pass.** Arms −10.1° and +10.1° from the torso; hands a further −3.4° and +3.4°. |
+| Held by a hand (150 px up) | Arm rises and the body hangs below the hand. | **Pass.** Right arm rises to 111° above rest; torso hangs at −42° below the pointer. Dame stays at rest. |
+| Held by a leg (140 px up) | Body turns over and hangs from the leg, head down. | **Pass.** Torso turns to −115° below the held leg. Dame stays at rest. |
+| Release | Parts return to the rest angles. | **Pass.** All parts within 0.1° of their rest angles 4.5 s after release. The puppet stays where it was left, as Dame does. |
+
 ## Result
 
-All 12 checks pass. The character is still a simplified geometric interpretation, not a duplicate of the reference drawing.
+All 12 checks pass, and Pixie matches her reference. The characters are simplified geometric interpretations, not duplicates of the reference drawing.
 
-Verified at 1440 × 810 and 390 × 844 with real mouse drags and emulated touch in headless Chrome for the holds and drags listed above, plus screenshots of the hold poses and the rest pose. A physical touch device, Safari and Firefox were not tested.
+Verified at 1440 × 810 and 390 × 844 with real mouse drags and emulated touch in headless Chrome for the holds and drags listed above, plus screenshots of the hold poses and the rest pose for both puppets. A physical touch device, Safari and Firefox were not tested.

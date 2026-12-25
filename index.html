@@ -78,7 +78,7 @@
     <div class="vignette" aria-hidden="true"></div>
 
     <!-- Each .body group is one rigid part. game.js moves them with spring physics. -->
-    <svg class="rig" id="rig" role="img" aria-label="Draggable Dame, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around.">
+    <svg class="rig" id="rig" role="img" aria-label="Draggable Dame and her pink-haired friend Pixie, two elastic cartoon puppets made of geometric parts. Drag any part to pull them around.">
       <defs>
         <radialGradient id="blueBody" cx="34%" cy="18%" r="90%">
           <stop offset="0" stop-color="#7ab6cf"/>
@@ -151,75 +151,195 @@
           <stop offset=".72" stop-color="#323334"/>
           <stop offset="1" stop-color="#272829"/>
         </radialGradient>
+
+        <radialGradient id="pPink" cx="66%" cy="20%" r="90%">
+          <stop offset="0" stop-color="#ffc4e4"/>
+          <stop offset=".24" stop-color="#f9a2d4"/>
+          <stop offset=".5" stop-color="#ef82c0"/>
+          <stop offset=".78" stop-color="#d965aa"/>
+          <stop offset="1" stop-color="#b04c8a"/>
+        </radialGradient>
+
+        <radialGradient id="pRed" cx="34%" cy="22%" r="88%">
+          <stop offset="0" stop-color="#ff988c"/>
+          <stop offset=".28" stop-color="#f06a60"/>
+          <stop offset=".6" stop-color="#d64a42"/>
+          <stop offset="1" stop-color="#a22e29"/>
+        </radialGradient>
+
+        <radialGradient id="pYellow" cx="34%" cy="20%" r="90%">
+          <stop offset="0" stop-color="#fff38a"/>
+          <stop offset=".24" stop-color="#fbe044"/>
+          <stop offset=".56" stop-color="#f0c824"/>
+          <stop offset=".82" stop-color="#d4a413"/>
+          <stop offset="1" stop-color="#a87d0b"/>
+        </radialGradient>
+
+        <linearGradient id="pArmL" x1="170" y1="252" x2="48" y2="388" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fdf8de"/>
+          <stop offset=".55" stop-color="#f1ebc9"/>
+          <stop offset="1" stop-color="#d2cb9f"/>
+        </linearGradient>
+
+        <linearGradient id="pArmR" x1="290" y1="252" x2="412" y2="388" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fdf8de"/>
+          <stop offset=".55" stop-color="#efe9c6"/>
+          <stop offset="1" stop-color="#cfc89b"/>
+        </linearGradient>
+
+        <radialGradient id="pClips" cx="34%" cy="24%" r="90%">
+          <stop offset="0" stop-color="#464a4e"/>
+          <stop offset=".55" stop-color="#23262a"/>
+          <stop offset="1" stop-color="#0c0e10"/>
+        </radialGradient>
       </defs>
 
-      <!-- Lowest layer: bow and legs cast no shadow on anything behind them. -->
-      <g class="body body--bow" data-body="bow">
-        <path d="M 318 82 Q 320 59 326 40 Q 329 31 338 32 Q 347 33 354 39 L 321 84 Z" fill="url(#bowFill)"/>
-        <path d="M 322 84 L 355 40 Q 365 32 376 39 Q 387 47 389 61 Q 391 68 383 70 L 321 86 Z" fill="url(#bowFill)"/>
-      </g>
+      <g class="puppet puppet--dame">
+        <!-- Lowest layer: bow and legs cast no shadow on anything behind them. -->
+        <g class="body body--bow" data-puppet="dame" data-body="bow">
+          <path d="M 318 82 Q 320 59 326 40 Q 329 31 338 32 Q 347 33 354 39 L 321 84 Z" fill="url(#bowFill)"/>
+          <path d="M 322 84 L 355 40 Q 365 32 376 39 Q 387 47 389 61 Q 391 68 383 70 L 321 86 Z" fill="url(#bowFill)"/>
+        </g>
 
-      <g class="body body--leg-l" data-body="legL">
-        <path d="M 97 594 L 188 602 Q 197 603 194 614 L 145 752 Q 141 766 125 765 L 102 764 Q 87 763 87 748 L 88 604 Q 88 592 97 594 Z" fill="url(#legFill)"/>
-      </g>
-      <g class="body body--leg-r" data-body="legR">
-        <path d="M 238 612 Q 235 600 247 602 L 340 616 Q 353 618 349 630 L 302 758 Q 297 774 281 772 L 258 769 Q 243 767 242 751 Z" fill="url(#legFill)"/>
-      </g>
+        <g class="body body--leg-l" data-puppet="dame" data-body="legL">
+          <path d="M 97 594 L 188 602 Q 197 603 194 614 L 145 752 Q 141 766 125 765 L 102 764 Q 87 763 87 748 L 88 604 Q 88 592 97 594 Z" fill="url(#legFill)"/>
+        </g>
+        <g class="body body--leg-r" data-puppet="dame" data-body="legR">
+          <path d="M 238 612 Q 235 600 247 602 L 340 616 Q 353 618 349 630 L 302 758 Q 297 774 281 772 L 258 769 Q 243 767 242 751 Z" fill="url(#legFill)"/>
+        </g>
 
-      <g class="body body--hip-l" data-body="hipL">
-        <ellipse cx="149" cy="489" rx="72" ry="101" fill="url(#hipLeft)"/>
-      </g>
-      <g class="body body--hip-r" data-body="hipR">
-        <ellipse cx="309" cy="495" rx="94" ry="107" fill="url(#hipRight)"/>
-      </g>
+        <g class="body body--hip-l" data-puppet="dame" data-body="hipL">
+          <ellipse cx="149" cy="489" rx="72" ry="101" fill="url(#hipLeft)"/>
+        </g>
+        <g class="body body--hip-r" data-puppet="dame" data-body="hipR">
+          <ellipse cx="309" cy="495" rx="94" ry="107" fill="url(#hipRight)"/>
+        </g>
 
-      <!-- Left sleeve mirrors the right sleeve about the torso center (x = 230). -->
-      <g class="body body--sleeve-l" data-body="sleeveL">
-        <path d="M 178 218 L 139 230 L 27 348 L 50 365 L 158 284 L 180 234 Z" fill="url(#sleeveL)"/>
-      </g>
-      <g class="body body--sleeve-r" data-body="sleeveR">
-        <path d="M 282 218 L 321 230 L 433 348 L 410 365 L 302 284 L 280 234 Z" fill="url(#sleeveR)"/>
-      </g>
+        <!-- Left sleeve mirrors the right sleeve about the torso center (x = 230). -->
+        <g class="body body--sleeve-l" data-puppet="dame" data-body="sleeveL">
+          <path d="M 178 218 L 139 230 L 27 348 L 50 365 L 158 284 L 180 234 Z" fill="url(#sleeveL)"/>
+        </g>
+        <g class="body body--sleeve-r" data-puppet="dame" data-body="sleeveR">
+          <path d="M 282 218 L 321 230 L 433 348 L 410 365 L 302 284 L 280 234 Z" fill="url(#sleeveR)"/>
+        </g>
 
-      <!-- Torso and its small collar move as one part. -->
-      <g class="body body--torso" data-body="torso">
-        <ellipse cx="230" cy="405" rx="116" ry="74" fill="url(#blueBody)"/>
-        <path d="M 219 213 L 272 217 Q 278 218 280 225 L 285 247 L 206 251 L 210 220 Q 211 214 219 213 Z" fill="url(#blueCollar)"/>
-      </g>
+        <!-- Torso and its small collar move as one part. -->
+        <g class="body body--torso" data-puppet="dame" data-body="torso">
+          <ellipse cx="230" cy="405" rx="116" ry="74" fill="url(#blueBody)"/>
+          <path d="M 219 213 L 272 217 Q 278 218 280 225 L 285 247 L 206 251 L 210 220 Q 211 214 219 213 Z" fill="url(#blueCollar)"/>
+        </g>
 
-      <g class="body body--head" data-body="head">
-        <path d="M 242 54 C 282 52 315 69 327 101 C 336 123 333 151 321 177 C 313 194 301 208 286 218 L 269 205 L 209 206 C 196 206 186 210 178 228 C 166 210 156 190 153 166 C 148 138 153 108 168 85 C 183 65 210 55 242 54 Z" fill="url(#hair)"/>
-        <path d="M 184 87 C 199 70 222 62 250 60" fill="none" stroke="#9b5141" stroke-width="5" opacity=".45"/>
+        <g class="body body--head" data-puppet="dame" data-body="head">
+          <path d="M 242 54 C 282 52 315 69 327 101 C 336 123 333 151 321 177 C 313 194 301 208 286 218 L 269 205 L 209 206 C 196 206 186 210 178 228 C 166 210 156 190 153 166 C 148 138 153 108 168 85 C 183 65 210 55 242 54 Z" fill="url(#hair)"/>
+          <path d="M 184 87 C 199 70 222 62 250 60" fill="none" stroke="#9b5141" stroke-width="5" opacity=".45"/>
 
-        <path d="M 188 99 C 208 95 247 101 276 116 C 291 124 300 135 298 148 L 283 184 C 278 197 269 204 256 204 L 209 199 C 192 196 181 182 180 164 L 180 116 C 180 106 183 100 188 99 Z" fill="url(#skin)"/>
+          <path d="M 188 99 C 208 95 247 101 276 116 C 291 124 300 135 298 148 L 283 184 C 278 197 269 204 256 204 L 209 199 C 192 196 181 182 180 164 L 180 116 C 180 106 183 100 188 99 Z" fill="url(#skin)"/>
 
-        <g class="face" fill="none" stroke-width="4.4">
-          <path d="M 190 115 C 190 110 196 107 204 107 L 221 106"/>
-          <path d="M 190 114 C 186 126 187 140 193 150 C 199 158 212 160 221 154 L 225 148"/>
-          <path d="M 225 154 L 227 145"/>
+          <g class="face" fill="none" stroke-width="4.4">
+            <path d="M 190 115 C 190 110 196 107 204 107 L 221 106"/>
+            <path d="M 190 114 C 186 126 187 140 193 150 C 199 158 212 160 221 154 L 225 148"/>
+            <path d="M 225 154 L 227 145"/>
 
-          <path d="M 232 109 C 238 101 249 98 258 100 C 268 103 274 112 275 125"/>
-          <path d="M 226 151 C 231 159 239 165 250 166 C 262 167 270 160 273 149 C 274 142 275 135 275 128"/>
-          <path d="M 275 126 L 280 131"/>
+            <path d="M 232 109 C 238 101 249 98 258 100 C 268 103 274 112 275 125"/>
+            <path d="M 226 151 C 231 159 239 165 250 166 C 262 167 270 160 273 149 C 274 142 275 135 275 128"/>
+            <path d="M 275 126 L 280 131"/>
 
-          <ellipse cx="211" cy="185" rx="7.5" ry="13" transform="rotate(32 211 185)" fill="#fbf6d7" stroke-width="4.2"/>
-          <path d="M 214 178 Q 217 185 211 192" stroke-width="3.4"/>
+            <ellipse cx="211" cy="185" rx="7.5" ry="13" transform="rotate(32 211 185)" fill="#fbf6d7" stroke-width="4.2"/>
+            <path d="M 214 178 Q 217 185 211 192" stroke-width="3.4"/>
+          </g>
+        </g>
+
+        <g class="body body--chest-l" data-puppet="dame" data-body="chestL">
+          <circle cx="183" cy="294" r="50" fill="url(#blueChest)"/>
+        </g>
+        <g class="body body--chest-r" data-puppet="dame" data-body="chestR">
+          <circle cx="267" cy="299" r="59" fill="url(#blueChest)"/>
+        </g>
+
+        <g class="body body--hand-l" data-puppet="dame" data-body="handL">
+          <circle cx="19" cy="389" r="29" fill="url(#skin)"/>
+        </g>
+        <g class="body body--hand-r" data-puppet="dame" data-body="handR">
+          <circle cx="441" cy="389" r="29" fill="url(#skin)"/>
         </g>
       </g>
 
-      <g class="body body--chest-l" data-body="chestL">
-        <circle cx="183" cy="294" r="50" fill="url(#blueChest)"/>
-      </g>
-      <g class="body body--chest-r" data-body="chestR">
-        <circle cx="267" cy="299" r="59" fill="url(#blueChest)"/>
+      <g class="puppet puppet--pixie">
+        <!-- Long pink hair hangs behind the body; lowest layer. -->
+        <g class="body body--p-hair-back" data-puppet="pixie" data-body="hairBack">
+          <ellipse cx="306" cy="300" rx="68" ry="86" transform="rotate(12 306 300)" fill="url(#pPink)"/>
+        </g>
+
+        <!-- Yellow cone legs with a rolled top rim. -->
+        <g class="body body--p-leg-l" data-puppet="pixie" data-body="legL">
+          <path d="M 146 536 Q 174 522 204 538 L 118 750 Q 112 754 111 744 Z" fill="url(#pYellow)"/>
+          <path d="M 149 541 Q 175 552 201 543" fill="none" stroke-width="4.2"/>
+        </g>
+        <g class="body body--p-leg-r" data-puppet="pixie" data-body="legR">
+          <path d="M 314 536 Q 286 522 256 538 L 342 750 Q 348 754 349 744 Z" fill="url(#pYellow)"/>
+          <path d="M 311 541 Q 285 552 259 543" fill="none" stroke-width="4.2"/>
+        </g>
+
+        <!-- Two big yellow egg hips. -->
+        <g class="body body--p-hip-l" data-puppet="pixie" data-body="hipL">
+          <ellipse cx="176" cy="438" rx="55" ry="87" transform="rotate(-5 176 438)" fill="url(#pYellow)"/>
+        </g>
+        <g class="body body--p-hip-r" data-puppet="pixie" data-body="hipR">
+          <ellipse cx="284" cy="440" rx="59" ry="94" transform="rotate(5 284 440)" fill="url(#pYellow)"/>
+        </g>
+
+        <!-- Thin cream cone arms with a rounded shoulder cap; mirrored about x = 230. -->
+        <g class="body body--p-arm-l" data-puppet="pixie" data-body="armL">
+          <path d="M 161 246 L 183 270 L 45 378 L 41 374 Z" fill="url(#pArmL)"/>
+          <ellipse cx="172" cy="258" rx="17" ry="7" transform="rotate(47 172 258)" fill="url(#pArmL)"/>
+        </g>
+        <g class="body body--p-arm-r" data-puppet="pixie" data-body="armR">
+          <path d="M 299 246 L 277 270 L 415 378 L 419 374 Z" fill="url(#pArmR)"/>
+          <ellipse cx="288" cy="258" rx="17" ry="7" transform="rotate(-47 288 258)" fill="url(#pArmR)"/>
+        </g>
+
+        <!-- Small red top and the slanted cream midriff move as one part. -->
+        <g class="body body--p-torso" data-puppet="pixie" data-body="torso">
+          <path d="M 196 318 L 252 312 L 262 348 Q 228 360 190 352 Z" fill="url(#skin)"/>
+          <path d="M 208 322 Q 214 340 206 354" fill="none" stroke-width="4"/>
+          <path d="M 192 250 Q 230 242 268 250 Q 276 254 274 264 L 262 301 Q 258 307 250 307 L 210 307 Q 202 307 198 301 L 186 264 Q 184 254 192 250 Z" fill="url(#pRed)"/>
+        </g>
+
+        <!-- Round pink hair ball with a big cream face and droopy closed eyes. -->
+        <g class="body body--p-head" data-puppet="pixie" data-body="head">
+          <circle cx="148" cy="234" r="22" fill="url(#pPink)"/>
+          <circle cx="230" cy="155" r="101" fill="url(#pPink)"/>
+          <path d="M 262 80 Q 300 92 317 124" fill="none" stroke="#ffd4ec" stroke-width="7" opacity=".5"/>
+
+          <path d="M 162 124 L 298 124 Q 302 170 290 200 Q 270 230 230 230 Q 190 230 170 200 Q 158 170 162 124 Z" fill="url(#skin)"/>
+
+          <g class="face" fill="url(#skin)" stroke-width="4.6">
+            <path d="M 181 126 C 173 158 177 184 194 194 C 208 201 223 198 230 186 C 225 170 226 146 229 126 Z"/>
+            <path d="M 279 126 C 287 158 283 184 266 194 C 252 201 237 198 230 186 C 235 170 234 146 231 126 Z"/>
+          </g>
+          <g class="face" fill="none" stroke-width="4.6">
+            <path d="M 220 167 L 212 186"/>
+            <path d="M 240 167 L 248 186"/>
+            <path d="M 146 132 Q 188 124 222 124 L 230 115 L 238 124 Q 272 124 314 132"/>
+            <ellipse cx="224" cy="212" rx="6" ry="11" transform="rotate(22 224 212)" fill="#0b0f11" stroke="none"/>
+          </g>
+        </g>
+
+        <g class="body body--p-hand-l" data-puppet="pixie" data-body="handL">
+          <ellipse cx="34" cy="388" rx="26" ry="25" fill="url(#skin)"/>
+        </g>
+        <g class="body body--p-hand-r" data-puppet="pixie" data-body="handR">
+          <ellipse cx="426" cy="388" rx="26" ry="25" fill="url(#skin)"/>
+        </g>
+
+        <!-- Black bead with two thin spikes on the top left of the hair. -->
+        <g class="body body--p-clips" data-puppet="pixie" data-body="clips">
+          <path d="M 104 62 L 162 80 L 164 100 Z" fill="url(#pClips)"/>
+          <path d="M 148 14 L 180 84 L 156 98 Z" fill="url(#pClips)"/>
+          <circle cx="166" cy="93" r="15" fill="url(#pClips)"/>
+        </g>
       </g>
 
-      <g class="body body--hand-l" data-body="handL">
-        <circle cx="19" cy="389" r="29" fill="url(#skin)"/>
-      </g>
-      <g class="body body--hand-r" data-body="handR">
-        <circle cx="441" cy="389" r="29" fill="url(#skin)"/>
-      </g>
     </svg>
   </main>
 

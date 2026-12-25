@@ -42,11 +42,11 @@
   // parts of the skeleton follow the drag first and fastest.
   const FOLLOW_BOOST = 1.8;
 
-  // With nothing held, gravity pulls only the arms, so the puppet floats
+  // With no part held, gravity pulls only the arms, so the puppet floats
   // upright and both arms hang down and out. While a part is held, gravity
-  // pulls every part: the held part hangs from the pointer and the rest of
-  // the puppet hangs below it. Hold a foot or a leg up and the head turns
-  // to face down.
+  // pulls every part of that puppet: the held part hangs from the pointer
+  // and the rest of the body hangs below it. Hold a foot or a leg up and
+  // the head turns to face down.
   const GRAVITY = 480;
   // Gravity while a part is held. It is set so the pointer can lift the
   // whole puppet quickly by any one part, and so the body swings round to
@@ -67,6 +67,7 @@
    * to keep the part on screen. Mass is relative; inertia uses rg.
    * freq and zeta describe each part's spring back to its upright angle.
    * ------------------------------------------------------------------ */
+  // Dame: blue top, dark auburn bob, brown fan bow, charcoal hips and legs.
   const BODY_DEFS = {
     torso:    { cx: 230,   cy: 405,   ext: [118, 78],  mass: 6.0, rg: 62, freq: 55,   zeta: 0.8 },
     head:     { cx: 242,   cy: 140,   ext: [96, 93],   mass: 3.4, rg: 54, freq: 0,    zeta: 0 },
@@ -123,84 +124,143 @@
     { id: "legHipR", parent: "hipR", child: "legR", pivot: [295, 612], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
   ];
 
+  /* ------------------------------------------------------------------ *
+   * Pixie: round pink hair ball with a long back section, black bead with
+   * two spikes, red top, cream midriff, cone arms with oval hands, two
+   * yellow egg hips and yellow cone legs.
+   * ------------------------------------------------------------------ */
+  const PINK_BODY_DEFS = {
+    torso:    { cx: 230, cy: 300, ext: [52, 62],   mass: 5.0, rg: 50, freq: 55, zeta: 0.8 },
+    head:     { cx: 230, cy: 155, ext: [108, 108], mass: 3.8, rg: 64, freq: 0,  zeta: 0 },
+    hairBack: { cx: 306, cy: 300, ext: [74, 90],   mass: 1.5, rg: 72, freq: 0,  zeta: 0 },
+    clips:    { cx: 144, cy: 64,  ext: [46, 54],   mass: 0.5, rg: 24, freq: 0,  zeta: 0 },
+    armL:     { cx: 111, cy: 314, ext: [74, 72],   mass: 0.8, rg: 56, freq: 0,  zeta: 0, gravity: true },
+    armR:     { cx: 349, cy: 314, ext: [74, 72],   mass: 0.8, rg: 56, freq: 0,  zeta: 0, gravity: true },
+    handL:    { cx: 34,  cy: 388, ext: [28, 27],   mass: 0.6, rg: 25, freq: 0,  zeta: 0, gravity: true },
+    handR:    { cx: 426, cy: 388, ext: [28, 27],   mass: 0.6, rg: 25, freq: 0,  zeta: 0, gravity: true },
+    hipL:     { cx: 176, cy: 438, ext: [60, 92],   mass: 3.4, rg: 74, freq: 0,  zeta: 0 },
+    hipR:     { cx: 284, cy: 440, ext: [64, 98],   mass: 3.8, rg: 78, freq: 0,  zeta: 0 },
+    legL:     { cx: 156, cy: 642, ext: [66, 126],  mass: 1.6, rg: 56, freq: 0,  zeta: 0 },
+    legR:     { cx: 304, cy: 642, ext: [66, 126],  mass: 1.8, rg: 58, freq: 0,  zeta: 0 },
+  };
+
+  // Same skeleton shape as Dame, with softer, lighter arm joints to match
+  // her thin arms. Left and right are mirrors about the torso center.
+  const PINK_JOINT_DEFS = [
+    { id: "neck", parent: "torso", child: "head", pivot: [230, 238], k: 1100, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "hairBack", parent: "head", child: "hairBack", pivot: [306, 246], k: 800, zeta: 0.5, maxExt: 36, freq: 14, azeta: 0.8 },
+    { id: "clips", parent: "head", child: "clips", pivot: [172, 92], k: 850, zeta: 0.52, maxExt: 40, freq: 22, azeta: 0.5 },
+    { id: "shoulderL", parent: "torso", child: "armL", pivot: [174, 258], k: 1600, zeta: 0.5, maxExt: 30, freq: 12, azeta: 1.2 },
+    { id: "wristL", parent: "armL", child: "handL", pivot: [46, 380], k: 1000, zeta: 0.5, maxExt: 34, freq: 12, azeta: 1.2 },
+    { id: "shoulderR", parent: "torso", child: "armR", pivot: [286, 258], k: 1600, zeta: 0.5, maxExt: 30, freq: 12, azeta: 1.2 },
+    { id: "wristR", parent: "armR", child: "handR", pivot: [414, 380], k: 1000, zeta: 0.5, maxExt: 34, freq: 12, azeta: 1.2 },
+    { id: "hipL", parent: "torso", child: "hipL", pivot: [176, 438], k: 1000, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "hipR", parent: "torso", child: "hipR", pivot: [284, 440], k: 1000, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "legHipL", parent: "hipL", child: "legL", pivot: [168, 540], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
+    { id: "legHipR", parent: "hipR", child: "legR", pivot: [292, 540], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
+  ];
+
+  const PUPPET_DEFS = [
+    { id: "dame", parts: BODY_DEFS, joints: JOINT_DEFS },
+    { id: "pixie", parts: PINK_BODY_DEFS, joints: PINK_JOINT_DEFS },
+  ];
+
   const bodyEls = new Map();
   rig.querySelectorAll(".body[data-body]").forEach((el) => {
-    bodyEls.set(el.dataset.body, el);
+    bodyEls.set(`${el.dataset.puppet}:${el.dataset.body}`, el);
   });
-
-  const bodies = [];
-  const bodyById = new Map();
-
-  for (const [id, def] of Object.entries(BODY_DEFS)) {
-    const el = bodyEls.get(id);
-    if (!el) throw new Error(`Missing rig part: ${id}`);
-
-    const mass = def.mass;
-    const inertia = mass * def.rg * def.rg;
-    const body = {
-      id,
-      el,
-      cx: def.cx,
-      cy: def.cy,
-      ext: def.ext,
-      mass,
-      inertia,
-      rg: def.rg,
-      gravity: !!def.gravity,
-      kAng: inertia * def.freq * def.freq,
-      cAng: 2 * def.zeta * inertia * def.freq,
-      x: def.cx,
-      y: def.cy,
-      vx: 0,
-      vy: 0,
-      a: 0,
-      omega: 0,
-      fx: 0,
-      fy: 0,
-      torque: 0,
-    };
-    bodies.push(body);
-    bodyById.set(id, body);
-  }
 
   function springDamping(k, zeta, massA, massB) {
     const reducedMass = (massA * massB) / (massA + massB);
     return 2 * zeta * Math.sqrt(k * reducedMass);
   }
 
-  const joints = JOINT_DEFS.map((def) => {
-    const parent = bodyById.get(def.parent);
-    const child = bodyById.get(def.child);
-    if (!parent || !child) throw new Error(`Bad joint: ${def.parent} -> ${def.child}`);
+  const puppets = PUPPET_DEFS.map((def, index) => {
+    const bodies = [];
+    const bodyById = new Map();
 
-    // Anchors are stored from each part's own center, so they turn with it.
-    const pax = def.pivot[0] - parent.cx;
-    const pay = def.pivot[1] - parent.cy;
-    const cax = def.pivot[0] - child.cx;
-    const cay = def.pivot[1] - child.cy;
-    const rest = Math.hypot((child.cx + cax) - (parent.cx + pax), (child.cy + cay) - (parent.cy + pay));
-    const reducedInertia = (parent.inertia * child.inertia) / (parent.inertia + child.inertia);
+    for (const [id, part] of Object.entries(def.parts)) {
+      const el = bodyEls.get(`${def.id}:${id}`);
+      if (!el) throw new Error(`Missing rig part: ${def.id}:${id}`);
+
+      const mass = part.mass;
+      const inertia = mass * part.rg * part.rg;
+      const body = {
+        id,
+        el,
+        cx: part.cx,
+        cy: part.cy,
+        ext: part.ext,
+        mass,
+        inertia,
+        rg: part.rg,
+        gravity: !!part.gravity,
+        kAng: inertia * part.freq * part.freq,
+        cAng: 2 * part.zeta * inertia * part.freq,
+        x: part.cx,
+        y: part.cy,
+        vx: 0,
+        vy: 0,
+        a: 0,
+        omega: 0,
+        fx: 0,
+        fy: 0,
+        torque: 0,
+      };
+      bodies.push(body);
+      bodyById.set(id, body);
+    }
+
+    const joints = def.joints.map((j) => {
+      const parent = bodyById.get(j.parent);
+      const child = bodyById.get(j.child);
+      if (!parent || !child) throw new Error(`Bad joint: ${j.parent} -> ${j.child}`);
+
+      // Anchors are stored from each part's own center, so they turn with it.
+      const pax = j.pivot[0] - parent.cx;
+      const pay = j.pivot[1] - parent.cy;
+      const cax = j.pivot[0] - child.cx;
+      const cay = j.pivot[1] - child.cy;
+      const rest = Math.hypot((child.cx + cax) - (parent.cx + pax), (child.cy + cay) - (parent.cy + pay));
+      const reducedInertia = (parent.inertia * child.inertia) / (parent.inertia + child.inertia);
+
+      return {
+        id: j.id,
+        parent,
+        child,
+        pax,
+        pay,
+        cax,
+        cay,
+        rest,
+        k: j.k,
+        c: springDamping(j.k, j.zeta, parent.mass, child.mass),
+        maxExt: j.maxExt,
+        kAng: reducedInertia * j.freq * j.freq,
+        cAng: 2 * j.azeta * reducedInertia * j.freq,
+        lastExt: 0,
+        lastAngle: 0,
+      };
+    });
 
     return {
       id: def.id,
-      parent,
-      child,
-      pax,
-      pay,
-      cax,
-      cay,
-      rest,
-      k: def.k,
-      c: springDamping(def.k, def.zeta, parent.mass, child.mass),
-      maxExt: def.maxExt,
-      kAng: reducedInertia * def.freq * def.freq,
-      cAng: 2 * def.azeta * reducedInertia * def.freq,
-      lastExt: 0,
-      lastAngle: 0,
+      // -1 puts the puppet left of the stage center, +1 to the right.
+      slot: index === 0 ? -1 : 1,
+      bodies,
+      bodyById,
+      joints,
+      torso: bodyById.get("torso"),
+      homeX: 0,
+      left: 0,
+      right: 0,
+      top: 0,
+      bottom: 0,
     };
   });
 
-  const torso = bodyById.get("torso");
+  const puppetById = new Map(puppets.map((p) => [p.id, p]));
+  const allBodies = puppets.flatMap((p) => p.bodies);
 
   /* ------------------------------------------------------------------ *
    * View mapping: design units -> stage pixels
@@ -209,14 +269,9 @@
     w: 0,
     h: 0,
     k: 1,
-    homeX: 0,
     homeY: 0,
     stageLeft: 0,
     stageTop: 0,
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
   };
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -239,15 +294,15 @@
     };
   }
 
-  function keepInView(body, bounce) {
+  function keepInView(body, puppet, bounce) {
     const { rx, ry } = boundExtents(body);
 
-    let minX = view.left + rx;
-    let maxX = view.right - rx;
+    let minX = puppet.left + rx;
+    let maxX = puppet.right - rx;
     if (minX > maxX) minX = maxX = (minX + maxX) / 2;
 
-    let minY = view.top + ry;
-    let maxY = view.bottom - ry;
+    let minY = puppet.top + ry;
+    let maxY = puppet.bottom - ry;
     if (minY > maxY) minY = maxY = (minY + maxY) / 2;
 
     if (body.x < minX) {
@@ -272,8 +327,11 @@
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     const floorH = floor.offsetHeight;
-    const buddyW = Math.min(w * 0.8, h * 0.46, 470);
+    // Both puppets stand side by side at the same scale.
+    const gap = Math.max(8, w * 0.02);
+    const buddyW = Math.min((w * 0.94 - gap * (puppets.length - 1)) / puppets.length, h * 0.46, 470);
     const k = buddyW / DESIGN_W;
+    const spacing = buddyW + gap;
 
     view.w = w;
     view.h = h;
@@ -282,39 +340,46 @@
     view.stageTop = stageRect.top;
 
     // Home keeps the starting pose on the floor line, as before.
-    view.homeX = w * 0.5;
     view.homeY = h - floorH + floorH * 0.15 - 372 * k;
 
-    // Keep every part inside the stage, with a small edge pad in pixels.
-    view.left = ORIGIN_X + (EDGE_PAD - view.homeX) / k;
-    view.right = ORIGIN_X + (w - EDGE_PAD - view.homeX) / k;
-    view.top = ORIGIN_Y + (EDGE_PAD - view.homeY) / k;
-    view.bottom = ORIGIN_Y + (h - EDGE_PAD - view.homeY) / k;
+    for (const puppet of puppets) {
+      const slot = (puppet.slot * (puppets.length - 1)) / 2;
+      puppet.homeX = w * 0.5 + slot * spacing;
 
-    for (const body of bodies) keepInView(body, 0);
+      // Keep every part inside the stage, with a small edge pad in pixels.
+      puppet.left = ORIGIN_X + (EDGE_PAD - puppet.homeX) / k;
+      puppet.right = ORIGIN_X + (w - EDGE_PAD - puppet.homeX) / k;
+      puppet.top = ORIGIN_Y + (EDGE_PAD - view.homeY) / k;
+      puppet.bottom = ORIGIN_Y + (h - EDGE_PAD - view.homeY) / k;
+
+      for (const body of puppet.bodies) keepInView(body, puppet, 0);
+    }
+
     wake();
     resetClock();
     render();
   }
 
   function render() {
-    const { k, homeX, homeY } = view;
+    const { k, homeY } = view;
     const kText = k.toFixed(5);
 
-    for (const body of bodies) {
-      const sx = homeX + (body.x - ORIGIN_X) * k;
-      const sy = homeY + (body.y - ORIGIN_Y) * k;
-      const deg = (body.a * 180) / Math.PI;
-      body.el.setAttribute(
-        "transform",
-        `translate(${sx.toFixed(2)} ${sy.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${kText}) translate(${-body.cx} ${-body.cy})`
-      );
+    for (const puppet of puppets) {
+      for (const body of puppet.bodies) {
+        const sx = puppet.homeX + (body.x - ORIGIN_X) * k;
+        const sy = homeY + (body.y - ORIGIN_Y) * k;
+        const deg = (body.a * 180) / Math.PI;
+        body.el.setAttribute(
+          "transform",
+          `translate(${sx.toFixed(2)} ${sy.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${kText}) translate(${-body.cx} ${-body.cy})`
+        );
+      }
     }
   }
 
-  function toDesign(clientX, clientY) {
+  function toDesign(clientX, clientY, puppet) {
     return {
-      x: ORIGIN_X + (clientX - view.stageLeft - view.homeX) / view.k,
+      x: ORIGIN_X + (clientX - view.stageLeft - puppet.homeX) / view.k,
       y: ORIGIN_Y + (clientY - view.stageTop - view.homeY) / view.k,
     };
   }
@@ -420,91 +485,97 @@
   }
 
   function stepPhysics(dt, now) {
-    for (const body of bodies) {
-      body.fx = 0;
-      body.fy = 0;
-      body.torque = 0;
-    }
+    for (const puppet of puppets) {
+      const holding = !!drag && drag.puppet === puppet;
 
-    for (const joint of joints) {
-      const boost = drag && (joint.parent === drag.body || joint.child === drag.body) ? FOLLOW_BOOST : 1;
-      applyJoint(joint, boost);
-    }
+      for (const body of puppet.bodies) {
+        body.fx = 0;
+        body.fy = 0;
+        body.torque = 0;
+      }
 
-    // While a part is held, every part feels gravity, so the puppet hangs
-    // from the held part. The torso upright spring is off so the body can
-    // turn over. When nothing is held, only the arms feel gravity and the
-    // torso holds them up, so the puppet floats upright.
-    const holding = !!drag;
-    const linearDamping = holding ? HOLD_LINEAR_DAMPING : LINEAR_DAMPING;
-    const angularDamping = holding ? HOLD_ANGULAR_DAMPING : ANGULAR_DAMPING;
-    let armWeight = 0;
+      for (const joint of puppet.joints) {
+        const boost = drag && (joint.parent === drag.body || joint.child === drag.body) ? FOLLOW_BOOST : 1;
+        applyJoint(joint, boost);
+      }
 
-    for (const body of bodies) {
-      // Only the torso has its own upright spring. The other parts keep
-      // their rest angle through their joint hinges, so they follow the
-      // body and swing as arms, hands, hips, legs and head.
-      if (body.kAng > 0) {
-        if (!holding) {
+      // While a part of this puppet is held, every part of it feels
+      // gravity, so the puppet hangs from the held part. The torso upright
+      // spring is off so the body can turn over. When nothing is held, only
+      // the arms feel gravity and the torso holds them up, so the puppet
+      // floats upright. The other puppet is not affected by the drag.
+      const linearDamping = holding ? HOLD_LINEAR_DAMPING : LINEAR_DAMPING;
+      const angularDamping = holding ? HOLD_ANGULAR_DAMPING : ANGULAR_DAMPING;
+      let armWeight = 0;
+
+      for (const body of puppet.bodies) {
+        // Only the torso has its own upright spring. The other parts keep
+        // their rest angle through their joint hinges, so they follow the
+        // body and swing as arms, hands, hips, legs and head.
+        if (body.kAng > 0 && !holding) {
           const upright = -(body.kAng * body.a + body.cAng * body.omega);
           body.torque += clamp(upright, -MAX_RIGHTING_TORQUE, MAX_RIGHTING_TORQUE);
         }
+
+        // Gravity pulls down. Both arms get the same pull, so both arms
+        // hang and swing the same way. A held part carries the whole
+        // puppet, so then every part gets the pull.
+        if (holding || body.gravity) {
+          const weight = body.mass * (holding ? HOLD_GRAVITY : GRAVITY);
+          body.fy += weight;
+          if (!holding) armWeight += weight;
+        }
+
+        // Light global damping lets the whole puppet drift to a stop.
+        body.fx -= body.mass * linearDamping * body.vx;
+        body.fy -= body.mass * linearDamping * body.vy;
+        body.torque -= body.inertia * angularDamping * body.omega;
       }
 
-      // Gravity pulls down. Both sleeves and both hands get the same pull,
-      // so both arms hang and swing the same way. A held part carries the
-      // whole puppet, so then every part gets the pull.
-      if (holding || body.gravity) {
-        const weight = body.mass * (holding ? HOLD_GRAVITY : GRAVITY);
-        body.fy += weight;
-        if (!holding) armWeight += weight;
-      }
-
-      // Light global damping lets the whole puppet drift to a stop.
-      body.fx -= body.mass * linearDamping * body.vx;
-      body.fy -= body.mass * linearDamping * body.vy;
-      body.torque -= body.inertia * angularDamping * body.omega;
+      // With nothing held, the torso carries the weight of both arms, as
+      // if a hand holds the puppet up by the body. The arms pull on the
+      // shoulders and the torso holds them up, so the puppet does not fall
+      // and the arms still hang.
+      if (!holding) puppet.torso.fy -= armWeight;
     }
-
-    // With nothing held, the torso carries the weight of both arms, as if
-    // a hand holds the puppet up by the body. The arms pull on the
-    // shoulders and the torso holds them up, so the puppet does not fall
-    // and the arms still hang.
-    if (!holding) torso.fy -= armWeight;
 
     if (drag) applyPointerForce(dt, now);
 
-    for (const body of bodies) {
-      body.vx += (body.fx / body.mass) * dt;
-      body.vy += (body.fy / body.mass) * dt;
-      body.omega += (body.torque / body.inertia) * dt;
+    for (const puppet of puppets) {
+      for (const body of puppet.bodies) {
+        body.vx += (body.fx / body.mass) * dt;
+        body.vy += (body.fy / body.mass) * dt;
+        body.omega += (body.torque / body.inertia) * dt;
 
-      const speed = Math.hypot(body.vx, body.vy);
-      if (speed > MAX_SPEED) {
-        const scale = MAX_SPEED / speed;
-        body.vx *= scale;
-        body.vy *= scale;
+        const speed = Math.hypot(body.vx, body.vy);
+        if (speed > MAX_SPEED) {
+          const scale = MAX_SPEED / speed;
+          body.vx *= scale;
+          body.vy *= scale;
+        }
+        body.omega = clamp(body.omega, -MAX_OMEGA, MAX_OMEGA);
+
+        body.x += body.vx * dt;
+        body.y += body.vy * dt;
+        body.a += body.omega * dt;
+
+        keepInView(body, puppet, BOUND_BOUNCE);
       }
-      body.omega = clamp(body.omega, -MAX_OMEGA, MAX_OMEGA);
-
-      body.x += body.vx * dt;
-      body.y += body.vy * dt;
-      body.a += body.omega * dt;
-
-      keepInView(body, BOUND_BOUNCE);
     }
   }
 
   function motionAmount() {
     let motion = 0;
-    for (const body of bodies) {
+    for (const body of allBodies) {
       motion += Math.abs(body.vx) + Math.abs(body.vy);
       motion += Math.abs(body.omega) * body.rg * 0.6;
     }
-    motion /= bodies.length;
-    for (const joint of joints) {
-      motion += Math.abs(joint.lastExt) * 0.08;
-      motion += Math.abs(joint.lastAngle) * joint.child.rg * 0.08;
+    motion /= allBodies.length;
+    for (const puppet of puppets) {
+      for (const joint of puppet.joints) {
+        motion += Math.abs(joint.lastExt) * 0.08;
+        motion += Math.abs(joint.lastAngle) * joint.child.rg * 0.08;
+      }
     }
     return motion;
   }
@@ -551,7 +622,8 @@
     const partEl = event.target.closest ? event.target.closest("[data-body]") : null;
     if (!partEl) return;
 
-    const body = bodyById.get(partEl.dataset.body);
+    const puppet = puppetById.get(partEl.dataset.puppet);
+    const body = puppet && puppet.bodyById.get(partEl.dataset.body);
     if (!body) return;
 
     event.preventDefault();
@@ -562,7 +634,7 @@
       // Synthetic pointer events cannot be captured; dragging still works.
     }
 
-    const point = toDesign(event.clientX, event.clientY);
+    const point = toDesign(event.clientX, event.clientY, puppet);
     const cosA = Math.cos(body.a);
     const sinA = Math.sin(body.a);
     const dx = point.x - body.x;
@@ -570,6 +642,7 @@
 
     drag = {
       pointerId: event.pointerId,
+      puppet,
       body,
       // Offset from the body center to the grabbed point, in body space.
       lx: dx * cosA + dy * sinA,
@@ -594,7 +667,7 @@
   function onPointerMove(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
 
-    const point = toDesign(event.clientX, event.clientY);
+    const point = toDesign(event.clientX, event.clientY, drag.puppet);
     const now = performance.now();
     const dt = clamp((now - drag.lastTime) / 1000, 0.004, 0.08);
 
@@ -627,7 +700,7 @@
 
     // A soft catch on release: keep some momentum for a small glide, but
     // do not let a fast flick throw the puppet across the room.
-    for (const body of bodies) {
+    for (const body of allBodies) {
       body.vx *= RELEASE_KEEP;
       body.vy *= RELEASE_KEEP;
       body.omega *= RELEASE_KEEP + 0.15;
@@ -660,7 +733,7 @@
       stepPhysics(STEP, now);
       if (motionAmount() < SLEEP_MOTION) break;
     }
-    for (const body of bodies) {
+    for (const body of allBodies) {
       body.vx = 0;
       body.vy = 0;
       body.omega = 0;
@@ -701,7 +774,7 @@
       if (motionAmount() < SLEEP_MOTION) {
         quietTime += dt;
         if (quietTime > SLEEP_DELAY) {
-          for (const body of bodies) {
+          for (const body of allBodies) {
             body.vx = 0;
             body.vy = 0;
             body.omega = 0;

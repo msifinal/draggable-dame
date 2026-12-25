@@ -203,3 +203,41 @@ body {
     drop-shadow(-2px -3px 3px rgba(255, 244, 208, 0.28));
 }
 
+/* Pixie: the pink-haired puppet uses the same light from the upper left. */
+.body--p-hip-l,
+.body--p-hip-r {
+  filter:
+    drop-shadow(4px 6px 4px rgba(3, 8, 11, 0.46))
+    drop-shadow(-2px -3px 3px rgba(255, 240, 190, 0.16));
+}
+
+.body--p-arm-l,
+.body--p-arm-r {
+  filter:
+    drop-shadow(4px 6px 4px rgba(3, 8, 11, 0.4))
+    drop-shadow(-2px -3px 3px rgba(255, 226, 214, 0.22));
+}
+
+.body--p-torso {
+  filter:
+    drop-shadow(6px 9px 5px rgba(3, 8, 11, 0.54))
+    drop-shadow(-3px -4px 4px rgba(255, 180, 170, 0.24));
+}
+
+.body--p-head {
+  filter:
+    drop-shadow(5px 8px 5px rgba(3, 8, 11, 0.52))
+    drop-shadow(-3px -4px 4px rgba(255, 200, 228, 0.26));
+}
+
+.body--p-hand-l,
+.body--p-hand-r {
+  filter:
+    drop-shadow(3px 5px 3px rgba(3, 8, 11, 0.44))
+    drop-shadow(-2px -3px 3px rgba(255, 244, 208, 0.28));
+}
+
+.body--p-clips {
+  filter: drop-shadow(3px 4px 3px rgba(3, 8, 11, 0.5));
+}
+
