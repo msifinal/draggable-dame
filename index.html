@@ -97,7 +97,149 @@
           <circle cx="14.2" cy="14.4" r="4.2" fill="#23262a"/>
         </svg>
       </button>
+      <button class="switch" type="button" data-puppet="val" aria-label="Show Val" aria-pressed="false">
+        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#0b0f11" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M 34 13 C 42 12 46.5 17 46 25 C 45.5 33 41 39 34 43 C 37 37 38.5 31 36.5 25 C 35.5 20 35 16 34 13 Z" fill="#4d3a34"/>
+          <path d="M 8 27 C 7 16 15 7 25 7 C 34 7 40.5 14 40.5 23 C 40.5 28 38.5 33 35 37 L 32 33.5 L 15 34.5 C 10.5 32.5 8.5 30 8 27 Z" fill="#3a2b26"/>
+          <path d="M 13.5 19 C 15.5 14 19.5 11 25 10.2" stroke="#806458" stroke-width="2" opacity=".55"/>
+          <ellipse cx="35" cy="14.5" rx="4.8" ry="3.8" transform="rotate(-40 35 14.5)" fill="#d64a42"/>
+        </svg>
+      </button>
+      <button class="switch" type="button" data-puppet="custom" aria-label="Show Custom" aria-pressed="false">
+        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#0b0f11" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <defs>
+            <linearGradient id="cHairIcon" x1="8" y1="6" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0" style="stop-color: var(--c-hair-0)"/>
+              <stop offset=".46" style="stop-color: var(--c-hair-1)"/>
+              <stop offset="1" style="stop-color: var(--c-hair-2)"/>
+            </linearGradient>
+          </defs>
+          <path d="M 24 8 C 33 8 39.6 14 40 22 C 40.4 29 38.4 36 35 40.6 L 31.4 37.4 L 17.4 37.8 L 14.6 40.8 C 11 36 8.6 29 8.4 22.4 C 8.2 14 15 8 24 8 Z" fill="url(#cHairIcon)"/>
+          <path d="M 14 20 C 15.4 15 18.6 12 23.4 10.6" style="stroke: var(--c-hair-shine)" stroke-width="2" opacity=".6"/>
+        </svg>
+      </button>
     </div>
+
+    <!-- Customize panel for the Custom puppet. game.js shows the button and the
+         panel only while the Custom puppet is selected. -->
+    <button class="custom-toggle" id="customToggle" type="button" aria-expanded="false" aria-controls="customPanel" hidden>Customize</button>
+    <section class="custom-panel" id="customPanel" aria-label="Customize the puppet" hidden>
+      <label class="crow"><span>Start from</span>
+        <select id="optPreset">
+          <option value="custom">Custom</option>
+          <option value="dame">Dame</option>
+          <option value="pixie">Pixie</option>
+          <option value="val">Val</option>
+        </select>
+      </label>
+      <label class="crow"><span>Hair</span>
+        <select id="optHairStyle">
+          <option value="bob">Bob</option>
+          <option value="bow">Bob + bow</option>
+          <option value="short">Short</option>
+          <option value="pony">Ponytail</option>
+          <option value="puff">Puff</option>
+          <option value="puffback">Puff + back</option>
+        </select>
+      </label>
+      <label class="crow"><span>Hair color</span>
+        <select id="optHairColor">
+          <option value="0">Auburn</option>
+          <option value="1">Black</option>
+          <option value="2">Blonde</option>
+          <option value="3">Pink</option>
+          <option value="4">Blue</option>
+          <option value="5">Green</option>
+          <option value="6">Red</option>
+          <option value="7">Silver</option>
+          <option value="8">Purple</option>
+          <option value="9">Dark brown</option>
+        </select>
+      </label>
+      <label class="crow"><span>Face</span>
+        <select id="optFace">
+          <option value="happy">Happy</option>
+          <option value="sleepy">Sleepy</option>
+          <option value="grin">Grin</option>
+        </select>
+      </label>
+      <label class="crow"><span>Skin</span>
+        <select id="optSkin">
+          <option value="0">Light peach</option>
+          <option value="1">Cream</option>
+          <option value="2">Tan</option>
+          <option value="3">Brown</option>
+          <option value="4">Deep brown</option>
+          <option value="5">Green</option>
+          <option value="6">Blue</option>
+        </select>
+      </label>
+      <label class="crow"><span>Torso</span>
+        <select id="optTorso">
+          <option value="dame">Oval</option>
+          <option value="pixie">Crop</option>
+          <option value="val">Tank</option>
+        </select>
+      </label>
+      <label class="crow"><span>Top</span>
+        <select id="optTop">
+          <option value="0">Red</option>
+          <option value="1">Teal</option>
+          <option value="2">Yellow</option>
+          <option value="3">Purple</option>
+          <option value="4">Lime</option>
+          <option value="5">Orange</option>
+          <option value="6">White</option>
+          <option value="7">Black</option>
+          <option value="8">Aqua</option>
+        </select>
+      </label>
+      <label class="crow"><span>Chest</span>
+        <select id="optChest">
+          <option value="dame">Round</option>
+          <option value="pixie">None</option>
+          <option value="val">Small</option>
+        </select>
+      </label>
+      <label class="crow"><span>Arms</span>
+        <select id="optArms">
+          <option value="sleeve">Long sleeves</option>
+          <option value="muscle">Bare arms</option>
+          <option value="thin">Thin arms</option>
+        </select>
+      </label>
+      <label class="crow"><span>Hips</span>
+        <select id="optHips">
+          <option value="dame">Oval</option>
+          <option value="pixie">Egg</option>
+          <option value="val">Sturdy</option>
+        </select>
+      </label>
+      <label class="crow"><span>Pants</span>
+        <select id="optPants">
+          <option value="0">Navy</option>
+          <option value="1">Charcoal</option>
+          <option value="2">Olive</option>
+          <option value="3">Brown</option>
+          <option value="4">Purple</option>
+          <option value="5">Red</option>
+          <option value="6">Green</option>
+          <option value="7">White</option>
+          <option value="8">Denim</option>
+          <option value="9">Yellow</option>
+        </select>
+      </label>
+      <label class="crow"><span>Legs</span>
+        <select id="optLegs">
+          <option value="long">Long</option>
+          <option value="boots">Boots</option>
+          <option value="cones">Cones</option>
+        </select>
+      </label>
+      <label class="crow"><span>Width</span><input id="optWidth" type="range" min="80" max="120" step="2" value="100"></label>
+      <label class="crow"><span>Head size</span><input id="optHead" type="range" min="85" max="115" step="1" value="100"></label>
+      <label class="crow"><span>Leg length</span><input id="optLegLen" type="range" min="85" max="120" step="1" value="100"></label>
+    </section>
 
     <!-- Each .body group is one rigid part. game.js moves them with spring physics. -->
     <svg class="rig" id="rig" role="img" aria-label="Draggable Dame, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the boxes at the top to switch puppets.">
@@ -213,6 +355,105 @@
           <stop offset="0" stop-color="#464a4e"/>
           <stop offset=".55" stop-color="#23262a"/>
           <stop offset="1" stop-color="#0c0e10"/>
+        </radialGradient>
+
+        <radialGradient id="mTank" cx="34%" cy="18%" r="90%">
+          <stop offset="0" stop-color="#fcfbf5"/>
+          <stop offset=".35" stop-color="#e9eae2"/>
+          <stop offset=".72" stop-color="#c6cbc3"/>
+          <stop offset="1" stop-color="#98a19b"/>
+        </radialGradient>
+
+        <radialGradient id="mTankChest" cx="34%" cy="20%" r="88%">
+          <stop offset="0" stop-color="#f7f6ef"/>
+          <stop offset=".4" stop-color="#dfe1d9"/>
+          <stop offset=".78" stop-color="#bcc2ba"/>
+          <stop offset="1" stop-color="#8e9792"/>
+        </radialGradient>
+
+        <radialGradient id="mCamo" cx="40%" cy="16%" r="95%">
+          <stop offset="0" stop-color="#9aa960"/>
+          <stop offset=".3" stop-color="#7b8a46"/>
+          <stop offset=".62" stop-color="#5d6b33"/>
+          <stop offset=".85" stop-color="#48542a"/>
+          <stop offset="1" stop-color="#39431f"/>
+        </radialGradient>
+
+        <linearGradient id="mHair" x1="180" y1="50" x2="310" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#4e3a34"/>
+          <stop offset=".5" stop-color="#33241f"/>
+          <stop offset="1" stop-color="#1e1512"/>
+        </linearGradient>
+
+        <!-- Camo parts clip their spots to the pants shape. -->
+        <clipPath id="mLegLClip">
+          <path d="M 104 570 L 208 578 Q 218 579 215 592 L 172 760 Q 168 774 152 773 L 122 771 Q 106 770 106 754 L 102 582 Q 102 568 104 570 Z"/>
+        </clipPath>
+        <clipPath id="mLegRClip">
+          <path d="M 356 570 L 252 578 Q 242 579 245 592 L 288 760 Q 292 774 308 773 L 338 771 Q 354 770 354 754 L 358 582 Q 358 568 356 570 Z"/>
+        </clipPath>
+        <clipPath id="mHipLClip">
+          <ellipse cx="170" cy="494" rx="78" ry="84" transform="rotate(-4 170 494)"/>
+        </clipPath>
+        <clipPath id="mHipRClip">
+          <ellipse cx="292" cy="498" rx="82" ry="88" transform="rotate(4 292 498)"/>
+        </clipPath>
+
+        <!-- Custom puppet gradients: the stop colours are CSS variables set by
+             game.js, so one colour change repaints the whole piece group. -->
+        <radialGradient id="cSkin" cx="34%" cy="24%" r="88%">
+          <stop offset="0" style="stop-color: var(--c-skin-0)"/>
+          <stop offset=".55" style="stop-color: var(--c-skin-1)"/>
+          <stop offset="1" style="stop-color: var(--c-skin-2)"/>
+        </radialGradient>
+        <linearGradient id="cHair" x1="180" y1="62" x2="308" y2="220" gradientUnits="userSpaceOnUse">
+          <stop offset="0" style="stop-color: var(--c-hair-0)"/>
+          <stop offset=".46" style="stop-color: var(--c-hair-1)"/>
+          <stop offset="1" style="stop-color: var(--c-hair-2)"/>
+        </linearGradient>
+        <radialGradient id="cBow" cx="32%" cy="24%" r="90%">
+          <stop offset="0" style="stop-color: var(--c-hair-0)"/>
+          <stop offset=".55" style="stop-color: var(--c-hair-1)"/>
+          <stop offset="1" style="stop-color: var(--c-hair-2)"/>
+        </radialGradient>
+        <radialGradient id="cTop" cx="34%" cy="18%" r="90%">
+          <stop offset="0" style="stop-color: var(--c-top-0)"/>
+          <stop offset=".38" style="stop-color: var(--c-top-1)"/>
+          <stop offset=".72" style="stop-color: var(--c-top-2)"/>
+          <stop offset="1" style="stop-color: var(--c-top-3)"/>
+        </radialGradient>
+        <radialGradient id="cTopChest" cx="34%" cy="20%" r="88%">
+          <stop offset="0" style="stop-color: var(--c-top-0)"/>
+          <stop offset=".4" style="stop-color: var(--c-top-1)"/>
+          <stop offset=".76" style="stop-color: var(--c-top-2)"/>
+          <stop offset="1" style="stop-color: var(--c-top-3)"/>
+        </radialGradient>
+        <linearGradient id="cCollar" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color: var(--c-top-0)"/>
+          <stop offset="1" style="stop-color: var(--c-top-3)"/>
+        </linearGradient>
+        <linearGradient id="cSleeve" x1="0.5" y1="0" x2="0.5" y2="1">
+          <stop offset="0" style="stop-color: var(--c-top-0)"/>
+          <stop offset=".52" style="stop-color: var(--c-top-1)"/>
+          <stop offset="1" style="stop-color: var(--c-top-3)"/>
+        </linearGradient>
+        <radialGradient id="cHipL" cx="68%" cy="23%" r="86%">
+          <stop offset="0" style="stop-color: var(--c-pants-0)"/>
+          <stop offset=".34" style="stop-color: var(--c-pants-1)"/>
+          <stop offset=".7" style="stop-color: var(--c-pants-2)"/>
+          <stop offset="1" style="stop-color: var(--c-pants-3)"/>
+        </radialGradient>
+        <radialGradient id="cHipR" cx="44%" cy="19%" r="90%">
+          <stop offset="0" style="stop-color: var(--c-pants-0)"/>
+          <stop offset=".34" style="stop-color: var(--c-pants-1)"/>
+          <stop offset=".7" style="stop-color: var(--c-pants-2)"/>
+          <stop offset="1" style="stop-color: var(--c-pants-3)"/>
+        </radialGradient>
+        <radialGradient id="cLeg" cx="56%" cy="14%" r="96%">
+          <stop offset="0" style="stop-color: var(--c-pants-0)"/>
+          <stop offset=".34" style="stop-color: var(--c-pants-1)"/>
+          <stop offset=".72" style="stop-color: var(--c-pants-2)"/>
+          <stop offset="1" style="stop-color: var(--c-pants-3)"/>
         </radialGradient>
       </defs>
 
@@ -370,6 +611,354 @@
           <path d="M 104 62 L 162 80 L 164 100 Z" fill="url(#pClips)"/>
           <path d="M 148 14 L 180 84 L 156 98 Z" fill="url(#pClips)"/>
           <circle cx="166" cy="93" r="15" fill="url(#pClips)"/>
+        </g>
+      </g>
+
+      <g class="puppet puppet--val">
+        <!-- Val: muscular woman in a light tank top and camo pants, dark hair in
+             a high ponytail with a red tie. Same parts, outline and lighting. -->
+
+        <!-- Camo pant legs with rolled cuff seams and darker camo spots. -->
+        <g class="body body--m-leg-l" data-puppet="val" data-body="legL">
+          <path d="M 104 570 L 208 578 Q 218 579 215 592 L 172 760 Q 168 774 152 773 L 122 771 Q 106 770 106 754 L 102 582 Q 102 568 104 570 Z" fill="url(#mCamo)"/>
+          <g clip-path="url(#mLegLClip)" stroke="none">
+            <ellipse cx="140" cy="620" rx="26" ry="18" transform="rotate(-24 140 620)" fill="#333c1c"/>
+            <ellipse cx="170" cy="660" rx="18" ry="24" transform="rotate(18 170 660)" fill="#7a6539"/>
+            <ellipse cx="142" cy="700" rx="24" ry="16" transform="rotate(-30 142 700)" fill="#8b9b52"/>
+            <ellipse cx="156" cy="745" rx="14" ry="18" fill="#333c1c"/>
+            <ellipse cx="196" cy="600" rx="14" ry="12" fill="#55652f"/>
+          </g>
+          <path d="M 104 570 L 208 578 Q 218 579 215 592 L 172 760 Q 168 774 152 773 L 122 771 Q 106 770 106 754 L 102 582 Q 102 568 104 570 Z" fill="none"/>
+          <path d="M 112 588 L 206 596" fill="none" stroke-width="4.2"/>
+        </g>
+        <g class="body body--m-leg-r" data-puppet="val" data-body="legR">
+          <path d="M 356 570 L 252 578 Q 242 579 245 592 L 288 760 Q 292 774 308 773 L 338 771 Q 354 770 354 754 L 358 582 Q 358 568 356 570 Z" fill="url(#mCamo)"/>
+          <g clip-path="url(#mLegRClip)" stroke="none">
+            <ellipse cx="320" cy="620" rx="26" ry="18" transform="rotate(24 320 620)" fill="#333c1c"/>
+            <ellipse cx="290" cy="660" rx="18" ry="24" transform="rotate(-18 290 660)" fill="#7a6539"/>
+            <ellipse cx="318" cy="700" rx="24" ry="16" transform="rotate(30 318 700)" fill="#8b9b52"/>
+            <ellipse cx="304" cy="745" rx="14" ry="18" fill="#333c1c"/>
+            <ellipse cx="264" cy="600" rx="14" ry="12" fill="#55652f"/>
+          </g>
+          <path d="M 356 570 L 252 578 Q 242 579 245 592 L 288 760 Q 292 774 308 773 L 338 771 Q 354 770 354 754 L 358 582 Q 358 568 356 570 Z" fill="none"/>
+          <path d="M 348 588 L 254 596" fill="none" stroke-width="4.2"/>
+        </g>
+
+        <!-- Two sturdy camo hips. -->
+        <g class="body body--m-hip-l" data-puppet="val" data-body="hipL">
+          <ellipse cx="170" cy="494" rx="78" ry="84" transform="rotate(-4 170 494)" fill="url(#mCamo)"/>
+          <g clip-path="url(#mHipLClip)" stroke="none">
+            <ellipse cx="146" cy="452" rx="30" ry="20" transform="rotate(-18 146 452)" fill="#333c1c"/>
+            <ellipse cx="196" cy="470" rx="22" ry="28" transform="rotate(22 196 470)" fill="#7a6539"/>
+            <ellipse cx="150" cy="512" rx="24" ry="22" fill="#8b9b52"/>
+            <ellipse cx="200" cy="535" rx="20" ry="18" fill="#333c1c"/>
+            <ellipse cx="176" cy="560" rx="16" ry="12" fill="#55652f"/>
+          </g>
+          <ellipse cx="170" cy="494" rx="78" ry="84" transform="rotate(-4 170 494)" fill="none"/>
+        </g>
+        <g class="body body--m-hip-r" data-puppet="val" data-body="hipR">
+          <ellipse cx="292" cy="498" rx="82" ry="88" transform="rotate(4 292 498)" fill="url(#mCamo)"/>
+          <g clip-path="url(#mHipRClip)" stroke="none">
+            <ellipse cx="316" cy="456" rx="30" ry="20" transform="rotate(18 316 456)" fill="#333c1c"/>
+            <ellipse cx="266" cy="476" rx="22" ry="28" transform="rotate(-22 266 476)" fill="#7a6539"/>
+            <ellipse cx="312" cy="518" rx="24" ry="22" fill="#8b9b52"/>
+            <ellipse cx="264" cy="540" rx="20" ry="18" fill="#333c1c"/>
+            <ellipse cx="288" cy="564" rx="16" ry="12" fill="#55652f"/>
+          </g>
+          <ellipse cx="292" cy="498" rx="82" ry="88" transform="rotate(4 292 498)" fill="none"/>
+        </g>
+
+        <!-- Bare muscular arms: deltoid cap, big bicep and tapered forearm. -->
+        <g class="body body--m-arm-l" data-puppet="val" data-body="armL">
+          <ellipse cx="156" cy="266" rx="38" ry="42" transform="rotate(-8 156 266)" fill="url(#skin)"/>
+          <ellipse cx="124" cy="330" rx="31" ry="60" transform="rotate(27 124 330)" fill="url(#skin)"/>
+          <path d="M 112 366 L 84 350 L 40 424 L 64 442 Z" fill="url(#skin)"/>
+        </g>
+        <g class="body body--m-arm-r" data-puppet="val" data-body="armR">
+          <ellipse cx="304" cy="266" rx="38" ry="42" transform="rotate(8 304 266)" fill="url(#skin)"/>
+          <ellipse cx="336" cy="330" rx="31" ry="60" transform="rotate(-27 336 330)" fill="url(#skin)"/>
+          <path d="M 348 366 L 376 350 L 420 424 L 396 442 Z" fill="url(#skin)"/>
+        </g>
+
+        <!-- Torso piece: broad shoulders, upper chest and a bare muscular
+             midriff with light ab lines. The white cropped tank covers only the
+             chest; its fabric is part of this piece, and the two round chest
+             forms drawn later are their own white pieces. -->
+        <g class="body body--m-torso" data-puppet="val" data-body="torso">
+          <path d="M 214 202 C 196 205 172 214 158 230 C 152 238 150 248 152 260 L 164 334 L 296 334 L 308 260 C 310 248 308 238 302 230 C 288 214 264 205 246 202 Z" fill="url(#skin)"/>
+          <path d="M 178 340 L 282 340 C 286 372 283 404 287 432 C 267 442 193 442 173 432 C 177 404 174 372 178 340 Z" fill="url(#skin)"/>
+          <path d="M 230 374 L 230 424" fill="none" stroke="#c9b485" stroke-width="5" opacity=".85"/>
+          <path d="M 208 380 C 205 393 205 408 208 422" fill="none" stroke="#c9b485" stroke-width="5" opacity=".85"/>
+          <path d="M 252 380 C 255 393 255 408 252 422" fill="none" stroke="#c9b485" stroke-width="5" opacity=".85"/>
+          <path d="M 184 238 L 202 226 C 206 252 216 266 230 266 C 244 266 254 252 258 226 L 276 238 C 294 264 298 300 294 326 C 292 342 290 354 288 364 C 266 374 194 374 172 364 C 170 354 168 342 166 326 C 162 300 166 264 184 238 Z" fill="url(#mTank)"/>
+          <path d="M 196 348 C 214 356 246 356 264 348" fill="none" stroke="#8d938d" stroke-width="4" opacity=".6"/>
+        </g>
+
+        <!-- Head: dark hair swept back to a high ponytail, strong jaw, confident
+             half-lidded eyes and a smirk. -->
+        <g class="body body--m-head" data-puppet="val" data-body="head">
+          <path d="M 160 190 C 146 170 140 148 140 126 C 140 82 178 48 230 48 C 276 48 304 74 306 112 C 308 140 300 172 284 194 C 276 204 262 212 248 214 L 232 200 L 188 200 Z" fill="url(#mHair)"/>
+          <path d="M 170 118 C 176 84 200 64 236 62" fill="none" stroke="#6a5148" stroke-width="5" opacity=".5"/>
+
+          <path d="M 172 106 C 172 82 196 68 230 68 C 264 68 288 84 290 108 C 292 128 290 148 284 168 C 276 192 254 210 226 210 C 200 210 182 192 174 170 C 168 152 170 124 172 106 Z" fill="url(#skin)"/>
+
+          <!-- Same face style as the other two: bold dark outline features,
+               smiling closed eyes with lash ticks and brows, and an open
+               outlined mouth with a smile line. -->
+          <g class="face" fill="none" stroke-width="4.6">
+            <path d="M 182 120 C 190 109 204 105 218 108" stroke-width="5.4"/>
+            <path d="M 244 107 C 258 102 272 105 280 115" stroke-width="5.4"/>
+            <path d="M 190 137 C 195 126 209 123 218 132"/>
+            <path d="M 218 132 C 221 134 223 137 224 140"/>
+            <path d="M 246 130 C 251 120 265 118 274 128"/>
+            <path d="M 274 128 C 277 130 279 133 280 136"/>
+            <ellipse cx="222" cy="182" rx="17" ry="11.5" transform="rotate(10 222 182)" fill="url(#skin)" stroke-width="4.6"/>
+            <path d="M 207 181 C 214 190 232 191 240 181" stroke-width="3.8"/>
+          </g>
+
+          <!-- Front sweep of hair over the top of the forehead. -->
+          <path d="M 204 72 C 236 62 274 70 292 94 C 298 102 302 112 302 122 C 290 100 268 86 242 84 C 230 83 216 84 204 90 Z" fill="url(#mHair)"/>
+        </g>
+
+        <!-- High ponytail with a red hair tie; root sits at the top right of the head. -->
+        <g class="body body--m-pony" data-puppet="val" data-body="ponytail">
+          <path d="M 286 70 C 296 46 322 34 344 44 C 364 54 374 84 368 116 C 362 148 344 176 316 190 C 324 172 330 152 330 132 C 330 108 324 88 310 78 C 302 72 294 70 286 70 Z" fill="url(#mHair)"/>
+          <path d="M 326 62 C 344 74 352 98 348 126" fill="none" stroke="#6a5148" stroke-width="5" opacity=".5"/>
+          <ellipse cx="292" cy="68" rx="15" ry="11" transform="rotate(-42 292 68)" fill="url(#pRed)"/>
+        </g>
+
+        <!-- Two round chest forms over the tank top. -->
+        <g class="body body--m-chest-l" data-puppet="val" data-body="chestL">
+          <circle cx="197" cy="319" r="35" fill="url(#mTankChest)"/>
+        </g>
+        <g class="body body--m-chest-r" data-puppet="val" data-body="chestR">
+          <circle cx="261" cy="321" r="35" fill="url(#mTankChest)"/>
+        </g>
+
+        <!-- Big fists with a knuckle crease. -->
+        <g class="body body--m-hand-l" data-puppet="val" data-body="handL">
+          <circle cx="40" cy="464" r="32" fill="url(#skin)"/>
+          <path d="M 20 454 C 30 444 46 442 58 450" fill="none" stroke-width="4"/>
+        </g>
+        <g class="body body--m-hand-r" data-puppet="val" data-body="handR">
+          <circle cx="420" cy="464" r="32" fill="url(#skin)"/>
+          <path d="M 440 454 C 430 444 414 442 402 450" fill="none" stroke-width="4"/>
+        </g>
+      </g>
+
+      <!-- Custom puppet: same build and physics as Dame without the bow. The
+           colours come from CSS variables; the piece styles are variant
+           groups ([data-v]) that the Customize panel swaps. Each part has a
+           .fit wrapper that carries the size sliders. -->
+      <g class="puppet puppet--custom">
+        <!-- Back hair for the Puff + back style; lowest layer, casts no shadow. -->
+        <g class="body body--c-hair-back" data-puppet="custom" data-body="hairBack">
+          <g class="fit">
+            <g data-v="back-puffback">
+              <path d="M 270 250 C 286 252 306 260 326 276 C 350 284 368 300 374 322 C 378 333 380 346 377 358 C 374 373 368 386 358 395 C 352 400 344 401 336 398 C 322 392 306 376 294 354 C 280 330 268 300 270 282 C 271 270 271 258 270 250 Z" fill="url(#cHair)"/>
+            </g>
+          </g>
+        </g>
+
+        <g class="body body--c-leg-l" data-puppet="custom" data-body="legL">
+          <g class="fit">
+            <g data-v="legs-long">
+              <path d="M 97 594 L 188 602 Q 197 603 194 614 L 145 752 Q 141 766 125 765 L 102 764 Q 87 763 87 748 L 88 604 Q 88 592 97 594 Z" fill="url(#cLeg)"/>
+            </g>
+            <g data-v="legs-boots">
+              <path d="M 104 570 L 208 578 Q 218 579 215 592 L 172 760 Q 168 774 152 773 L 122 771 Q 106 770 106 754 L 102 582 Q 102 568 104 570 Z" fill="url(#cLeg)"/>
+              <path d="M 112 588 L 206 596" fill="none" stroke-width="4.2"/>
+            </g>
+            <g data-v="legs-cones">
+              <path d="M 146 536 Q 174 522 204 538 L 118 750 Q 112 754 111 744 Z" fill="url(#cLeg)"/>
+              <path d="M 149 541 Q 175 552 201 543" fill="none" stroke-width="4.2"/>
+            </g>
+          </g>
+        </g>
+        <g class="body body--c-leg-r" data-puppet="custom" data-body="legR">
+          <g class="fit">
+            <g data-v="legs-long">
+              <path d="M 238 612 Q 235 600 247 602 L 340 616 Q 353 618 349 630 L 302 758 Q 297 774 281 772 L 258 769 Q 243 767 242 751 Z" fill="url(#cLeg)"/>
+            </g>
+            <g data-v="legs-boots">
+              <path d="M 356 570 L 252 578 Q 242 579 245 592 L 288 760 Q 292 774 308 773 L 338 771 Q 354 770 354 754 L 358 582 Q 358 568 356 570 Z" fill="url(#cLeg)"/>
+              <path d="M 348 588 L 254 596" fill="none" stroke-width="4.2"/>
+            </g>
+            <g data-v="legs-cones">
+              <path d="M 314 536 Q 286 522 256 538 L 342 750 Q 348 754 349 744 Z" fill="url(#cLeg)"/>
+              <path d="M 311 541 Q 285 552 259 543" fill="none" stroke-width="4.2"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Hips: Oval (Dame), Egg (Pixie) or sturdy (Val). -->
+        <g class="body body--c-hip-l" data-puppet="custom" data-body="hipL">
+          <g class="fit">
+            <g data-v="hips-dame"><ellipse cx="149" cy="489" rx="72" ry="101" fill="url(#cHipL)"/></g>
+            <g data-v="hips-pixie"><ellipse cx="166" cy="462" rx="62" ry="98" transform="rotate(-5 166 462)" fill="url(#cHipL)"/></g>
+            <g data-v="hips-val"><ellipse cx="168" cy="492" rx="78" ry="86" transform="rotate(-4 168 492)" fill="url(#cHipL)"/></g>
+          </g>
+        </g>
+        <g class="body body--c-hip-r" data-puppet="custom" data-body="hipR">
+          <g class="fit">
+            <g data-v="hips-dame"><ellipse cx="309" cy="495" rx="94" ry="107" fill="url(#cHipR)"/></g>
+            <g data-v="hips-pixie"><ellipse cx="294" cy="468" rx="66" ry="104" transform="rotate(5 294 468)" fill="url(#cHipR)"/></g>
+            <g data-v="hips-val"><ellipse cx="294" cy="496" rx="82" ry="90" transform="rotate(4 294 496)" fill="url(#cHipR)"/></g>
+          </g>
+        </g>
+
+        <!-- Arms: long sleeves (top colour), bare muscular arms or thin arms. -->
+        <g class="body body--c-sleeve-l" data-puppet="custom" data-body="sleeveL">
+          <g class="fit">
+            <g data-v="arm-sleeve">
+              <path d="M 178 218 L 139 230 L 27 348 L 50 365 L 158 284 L 180 234 Z" fill="url(#cSleeve)"/>
+            </g>
+            <g data-v="arm-muscle">
+              <ellipse cx="174" cy="262" rx="35" ry="40" transform="rotate(-8 174 262)" fill="url(#cSkin)"/>
+              <ellipse cx="128" cy="322" rx="27" ry="52" transform="rotate(47 128 322)" fill="url(#cSkin)"/>
+              <path d="M 104 354 L 80 336 L 42 372 L 64 394 Z" fill="url(#cSkin)"/>
+            </g>
+            <g data-v="arm-thin">
+              <circle cx="166" cy="252" r="23" fill="url(#cSkin)"/>
+              <path d="M 158 264 L 132 250 L 38 358 L 54 376 Z" fill="url(#cSkin)"/>
+            </g>
+          </g>
+        </g>
+        <g class="body body--c-sleeve-r" data-puppet="custom" data-body="sleeveR">
+          <g class="fit">
+            <g data-v="arm-sleeve">
+              <path d="M 282 218 L 321 230 L 433 348 L 410 365 L 302 284 L 280 234 Z" fill="url(#cSleeve)"/>
+            </g>
+            <g data-v="arm-muscle">
+              <ellipse cx="286" cy="262" rx="35" ry="40" transform="rotate(8 286 262)" fill="url(#cSkin)"/>
+              <ellipse cx="332" cy="322" rx="27" ry="52" transform="rotate(-47 332 322)" fill="url(#cSkin)"/>
+              <path d="M 356 354 L 380 336 L 418 372 L 396 394 Z" fill="url(#cSkin)"/>
+            </g>
+            <g data-v="arm-thin">
+              <circle cx="294" cy="252" r="23" fill="url(#cSkin)"/>
+              <path d="M 302 264 L 328 250 L 422 358 L 406 376 Z" fill="url(#cSkin)"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Torso: Oval (Dame), Crop (Pixie: short top and bare midriff) or
+             Tank (Val: bare shoulders, cropped tank and ab lines). -->
+        <g class="body body--c-torso" data-puppet="custom" data-body="torso">
+          <g class="fit">
+            <g data-v="torso-dame">
+              <ellipse cx="230" cy="405" rx="116" ry="74" fill="url(#cTop)"/>
+              <path d="M 219 213 L 272 217 Q 278 218 280 225 L 285 247 L 206 251 L 210 220 Q 211 214 219 213 Z" fill="url(#cCollar)"/>
+            </g>
+            <g data-v="torso-pixie">
+              <path d="M 194 296 L 266 296 L 284 388 Q 232 404 176 388 Z" fill="url(#cSkin)"/>
+              <path d="M 206 312 Q 212 340 204 362" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="5"/>
+              <path d="M 192 214 Q 230 206 268 214 Q 276 218 274 230 L 262 290 Q 258 298 250 298 L 210 298 Q 202 298 198 290 L 186 230 Q 184 218 192 214 Z" fill="url(#cTop)"/>
+            </g>
+            <g data-v="torso-val">
+              <path d="M 214 202 C 196 205 172 214 158 230 C 152 238 150 248 152 260 L 164 334 L 296 334 L 308 260 C 310 248 308 238 302 230 C 288 214 264 205 246 202 Z" fill="url(#cSkin)"/>
+              <path d="M 178 340 L 282 340 C 286 372 283 404 287 432 C 267 442 193 442 173 432 C 177 404 174 372 178 340 Z" fill="url(#cSkin)"/>
+              <path d="M 230 374 L 230 424" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="5"/>
+              <path d="M 208 380 C 205 393 205 408 208 422" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="5"/>
+              <path d="M 252 380 C 255 393 255 408 252 422" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="5"/>
+              <path d="M 184 238 L 202 226 C 206 252 216 266 230 266 C 244 266 254 252 258 226 L 276 238 C 294 264 298 300 294 326 C 292 342 290 354 288 364 C 266 374 194 374 172 364 C 170 354 168 342 166 326 C 162 300 166 264 184 238 Z" fill="url(#cTop)"/>
+              <path d="M 196 348 C 214 356 246 356 264 348" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="4"/>
+            </g>
+          </g>
+        </g>
+
+        <g class="body body--c-head" data-puppet="custom" data-body="head">
+          <g class="fit">
+            <!-- Hair styles: bob, short sweep, ponytail (tie in top colour), puff. -->
+            <g data-v="hair-bob">
+              <path d="M 242 54 C 282 52 315 69 327 101 C 336 123 333 151 321 177 C 313 194 301 208 286 218 L 269 205 L 209 206 C 196 206 186 210 178 228 C 166 210 156 190 153 166 C 148 138 153 108 168 85 C 183 65 210 55 242 54 Z" fill="url(#cHair)"/>
+              <path d="M 184 87 C 199 70 222 62 250 60" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".45"/>
+            </g>
+            <g data-v="hair-bow">
+              <path d="M 242 54 C 282 52 315 69 327 101 C 336 123 333 151 321 177 C 313 194 301 208 286 218 L 269 205 L 209 206 C 196 206 186 210 178 228 C 166 210 156 190 153 166 C 148 138 153 108 168 85 C 183 65 210 55 242 54 Z" fill="url(#cHair)"/>
+              <path d="M 184 87 C 199 70 222 62 250 60" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".45"/>
+              <path d="M 318 82 Q 320 59 326 40 Q 329 31 338 32 Q 347 33 354 39 L 321 84 Z" fill="url(#cBow)"/>
+              <path d="M 322 84 L 355 40 Q 365 32 376 39 Q 387 47 389 61 Q 391 68 383 70 L 321 86 Z" fill="url(#cBow)"/>
+            </g>
+            <g data-v="hair-short">
+              <path d="M 172 178 C 152 138 162 80 216 58 C 280 40 336 74 338 120 C 339 142 332 162 324 178 C 318 160 310 144 296 132 C 280 118 258 116 238 126 C 224 132 208 130 196 120 C 192 138 188 158 186 178 Z" fill="url(#cHair)"/>
+              <path d="M 190 96 C 200 74 222 62 250 58" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".45"/>
+            </g>
+            <g data-v="hair-pony" transform="translate(14 8)">
+              <path d="M 160 190 C 146 170 140 148 140 126 C 140 82 178 48 230 48 C 276 48 304 74 306 112 C 308 140 300 172 284 194 C 276 204 262 212 248 214 L 232 200 L 188 200 Z" fill="url(#cHair)"/>
+              <path d="M 170 118 C 176 84 200 64 236 62" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".5"/>
+              <path d="M 286 70 C 296 46 322 34 344 44 C 364 54 374 84 368 116 C 362 148 344 176 316 190 C 324 172 330 152 330 132 C 330 108 324 88 310 78 C 302 72 294 70 286 70 Z" fill="url(#cHair)"/>
+              <path d="M 326 62 C 344 74 352 98 348 126" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".5"/>
+              <ellipse cx="292" cy="68" rx="15" ry="11" transform="rotate(-42 292 68)" fill="url(#cTop)"/>
+              <path d="M 204 72 C 236 62 274 70 292 94 C 298 102 302 112 302 122 C 290 100 268 86 242 84 C 230 83 216 84 204 90 Z" fill="url(#cHair)"/>
+            </g>
+            <g data-v="hair-puff">
+              <ellipse cx="232" cy="130" rx="88" ry="78" fill="url(#cHair)"/>
+              <path d="M 170 100 C 180 74 206 58 238 56" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".45"/>
+            </g>
+            <g data-v="hair-puffback">
+              <ellipse cx="232" cy="130" rx="88" ry="78" fill="url(#cHair)"/>
+              <path d="M 170 100 C 180 74 206 58 238 56" fill="none" style="stroke: var(--c-hair-shine)" stroke-width="5" opacity=".45"/>
+              <g transform="translate(6 4)" fill="#23262a">
+                <path d="M 104 62 L 162 80 L 164 100 Z"/>
+                <path d="M 148 14 L 180 84 L 156 98 Z"/>
+                <circle cx="166" cy="93" r="15"/>
+              </g>
+            </g>
+
+            <path d="M 188 99 C 208 95 247 101 276 116 C 291 124 300 135 298 148 L 283 184 C 278 197 269 204 256 204 L 209 199 C 192 196 181 182 180 164 L 180 116 C 180 106 183 100 188 99 Z" fill="url(#cSkin)"/>
+
+            <!-- Faces: happy, sleepy or grinning. -->
+            <g class="face" fill="none" stroke-width="4.4" data-v="face-happy">
+              <path d="M 190 115 C 190 110 196 107 204 107 L 221 106"/>
+              <path d="M 190 114 C 186 126 187 140 193 150 C 199 158 212 160 221 154 L 225 148"/>
+              <path d="M 225 154 L 227 145"/>
+              <path d="M 232 109 C 238 101 249 98 258 100 C 268 103 274 112 275 125"/>
+              <path d="M 226 151 C 231 159 239 165 250 166 C 262 167 270 160 273 149 C 274 142 275 135 275 128"/>
+              <path d="M 275 126 L 280 131"/>
+              <ellipse cx="211" cy="185" rx="7.5" ry="13" transform="rotate(32 211 185)" style="fill: var(--c-skin-0)" stroke-width="4.2"/>
+              <path d="M 214 178 Q 217 185 211 192" stroke-width="3.4"/>
+            </g>
+            <g class="face" fill="none" stroke-width="4.4" data-v="face-sleepy">
+              <path d="M 190 130 C 187 142 192 154 204 156 C 214 156 221 148 224 140"/>
+              <path d="M 208 141 C 205 147 200 152 194 154"/>
+              <path d="M 244 128 C 242 140 248 152 258 154 C 268 154 276 146 280 134"/>
+              <path d="M 262 140 C 258 146 253 151 246 153"/>
+              <ellipse cx="222" cy="180" rx="6.5" ry="10" transform="rotate(-18 222 180)" fill="#0b0f11" stroke="none"/>
+            </g>
+            <g class="face" fill="none" stroke-width="4.4" data-v="face-grin" transform="translate(12 3)">
+              <path d="M 182 120 C 190 109 204 105 218 108" stroke-width="5.4"/>
+              <path d="M 244 107 C 258 102 272 105 280 115" stroke-width="5.4"/>
+              <path d="M 190 137 C 195 126 209 123 218 132"/>
+              <path d="M 218 132 C 221 134 223 137 224 140"/>
+              <path d="M 246 130 C 251 120 265 118 274 128"/>
+              <path d="M 274 128 C 277 130 279 133 280 136"/>
+              <ellipse cx="222" cy="182" rx="17" ry="11.5" transform="rotate(10 222 182)" style="fill: var(--c-skin-0)" stroke-width="4.6"/>
+              <path d="M 207 181 C 214 190 232 191 240 181" stroke-width="3.8"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Chest forms: big circles (Dame), none (Pixie) or small (Val). -->
+        <g class="body body--c-chest-l" data-puppet="custom" data-body="chestL">
+          <g class="fit">
+            <g data-v="chest-dame"><circle cx="183" cy="294" r="50" fill="url(#cTopChest)"/></g>
+            <g data-v="chest-pixie"></g>
+            <g data-v="chest-val"><circle cx="192" cy="312" r="36" fill="url(#cTopChest)"/></g>
+          </g>
+        </g>
+        <g class="body body--c-chest-r" data-puppet="custom" data-body="chestR">
+          <g class="fit">
+            <g data-v="chest-dame"><circle cx="267" cy="299" r="59" fill="url(#cTopChest)"/></g>
+            <g data-v="chest-pixie"></g>
+            <g data-v="chest-val"><circle cx="262" cy="311" r="38" fill="url(#cTopChest)"/></g>
+          </g>
+        </g>
+
+        <g class="body body--c-hand-l" data-puppet="custom" data-body="handL">
+          <g class="fit"><circle cx="19" cy="389" r="29" fill="url(#cSkin)"/></g>
+        </g>
+        <g class="body body--c-hand-r" data-puppet="custom" data-body="handR">
+          <g class="fit"><circle cx="441" cy="389" r="29" fill="url(#cSkin)"/></g>
         </g>
       </g>
 

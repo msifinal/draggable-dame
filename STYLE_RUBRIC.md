@@ -56,7 +56,7 @@ Stretch is the gap between the two pivot points of a joint, in screen pixels. An
 
 ## Second puppet (Pixie)
 
-Pixie is the pink-haired woman from the right half of the reference comic. Only one puppet is shown at a time, centered at the old full size (0.72 on desktop, 0.6 on the phone). Two small boxes with a hair icon of each puppet sit at the top center of the stage; the icons show only the hair (bob and bow for Dame, pink ball with bead and spikes for Pixie), with no face. The active box is bright with a green rim, the other is dim. Tap or click a box to switch. The hidden puppet keeps its pose and rests where it was left. Each puppet uses the same physics as before.
+Pixie is the pink-haired woman from the right half of the reference comic. Only one puppet is shown at a time, centered at the old full size (0.72 on desktop, 0.6 on the phone). Small boxes, one per puppet, with a hair icon of each puppet sit at the top center of the stage; the icons show only the hair (bob and bow for Dame, pink hair shape with bead and spikes for Pixie, swept-back hair with ponytail and red tie for Val), with no face. The active box is bright with a green rim, the other is dim. Tap or click a box to switch. The hidden puppet keeps its pose and rests where it was left. Each puppet uses the same physics as before.
 
 | Check | Pass looks like | Result |
 |-------|-----------------|--------|
@@ -66,9 +66,55 @@ Pixie is the pink-haired woman from the right half of the reference comic. Only 
 | Held by a leg (140 px up) | Body turns over and hangs from the leg, head down. | **Pass.** Torso turns to −115° below the held leg. Dame stays at rest. |
 | Release | Parts return to the rest angles. | **Pass.** All parts within 0.1° of their rest angles 4.5 s after release. The puppet stays where it was left, as Dame does. |
 
+## Third puppet (Val)
+
+Val is an original character in the same style: a muscular woman in a light cropped tank top and camo pants, with dark hair swept back into a high ponytail tied with a red hair tie. She has her own icon box in the switcher (hair only: dark hair cap, ponytail, red tie). Same single-puppet view and same physics.
+
+| Check | Pass looks like | Result |
+|-------|-----------------|--------|
+| Character match | Muscular woman: broad shoulders, big deltoid caps and biceps, thick forearms and big fists, cream skin like Dame and Pixie, white scoop-neck cropped tank top with two round chest forms, bare midriff with ab lines, camo pants (olive base with dark, light and brown spots) on two round hips and two tapered legs, dark swept-back hair with a front sweep and high ponytail, red tie, strong-jawed face. | **Pass.** 13 rigid parts in the same geometric style, outline (5.5 dark, rounded joins), gradients and upper-left lighting as Dame and Pixie, and the shared cream `skin` gradient for face, shoulders, arms, hands and midriff. Torso piece: shoulders and upper chest, bare midriff to the hem at y 432–442 with three light ab lines, and the white cropped tank fabric from the straps (y 226) to the hem at y 364–374. The two white chest circles (r 35, at 197,319 and 261,321) are separate chest pieces, and the bare torso skin shows below the tank hem. Face in the same style as the other two: bold dark outline features, arched brows, smiling closed eyes with lash ticks, and an open outlined mouth with a smile line. Camo spots are clipped to each pant shape. |
+| Rest pose | Both arms droop a little under gravity, other parts at rest. | **Pass.** Arms −5.8° and +5.8° from the torso; hands a further −1.8° and +1.8°. All other parts at 0°. |
+| Held by a hand (150 px up) | Arm rises and the body hangs below the hand. | **Pass.** Right hand held: armR −122.1°, handR −139.7°, torso hangs at −49.8°. |
+| Held by a leg (140 px up) | Body turns over and hangs from the leg, head down. | **Pass.** Right leg held: torso turns to −98.4°, head −103.4°, ponytail −101.8°. |
+| Release | Parts return to the rest angles. | **Pass.** Hand hold and leg hold both settle back to rest 4.5 s after release: torso 0°, arms −5.8°/+5.8°, hands −7.6°/+7.6°. |
+
+Check notes: Val's switch box sits at x 725 (56 px, third of four boxes) at 1440 × 810, and at x 200 (50 px) at 390 × 844 with no page scroll. Clicking the Val box hides Dame and shows Val centered with the rig label "Draggable Val, ...". Clicking the Dame box hides Val again. Screenshots of Val at rest, holding a hand, holding a leg and on the phone were viewed. No page errors.
+
+## Fourth puppet (Custom)
+
+Custom is a second original puppet in the same style, with the same build and physics as Dame without the bow (12 rigid parts plus a back hair part that only shows for the Puff + back style). A Customize button and panel belong to it: both show only while Custom is selected. On wide screens (900 px and up) the panel opens on the right side when Custom is chosen; on small screens the button sits at the bottom right and the panel opens as a sheet above it. The panel has labelled dropdowns and sliders:
+
+- Start from: Custom, Dame, Pixie, Val. A preset fills every control to rebuild that character in the creator. Changing any other control sets Start from back to Custom.
+- Hair: Bob, Bob + bow, Short, Ponytail (tie in the top colour), Puff, Puff + back (with clips). Hair color: Auburn, Black, Blonde, Pink, Blue, Green, Red, Silver, Purple, Dark brown.
+- Face: Happy (Dame style), Sleepy (Pixie style), Grin (Val style). Skin: Light peach, Cream, Tan, Brown, Deep brown, Green, Blue.
+- Torso: Oval (Dame: oval torso and collar), Crop (Pixie: short top and bare midriff), Tank (Val: bare shoulders, cropped tank with ab lines).
+- Chest: Round (Dame: big chest forms), None (Pixie), Small (Val).
+- Hips: Oval (Dame), Egg (Pixie), Sturdy (Val).
+Each piece picks its own shape, so parts from different puppets can be mixed.
+- Top: 9 colours. Arms: Long sleeves (top colour), Bare arms (muscular, skin colour), Thin arms.
+- Pants: 9 colours (with Yellow). Legs: Long, Boots, Cones.
+- Sliders: Width 80-120 % (torso, chest forms, hips, legs), Head size 85-115 %, Leg length 85-120 %.
+
+The switcher has a fourth box with a hair-only icon (plain hair cap, no bow) that takes the chosen hair colour. The chosen look is saved in the browser and comes back after a reload.
+
+| Check | Pass looks like | Result |
+|-------|-----------------|--------|
+| Character match | Same geometric style, outline, gradients, upper-left light and inter-part shadows as the other three. Default look: light peach skin, blonde bob, happy face, oval body, red top, long sleeves, navy pants, long legs. | **Pass.** Gradients use CSS variables, so all pieces in a group change together and keep their shading. Each style is a variant group inside its part. Default look and a changed look were viewed. |
+| Rebuild Dame | Start from: Dame gives a puppet like Dame. | **Pass.** Bow, auburn hair, happy face, cream skin, teal top, long sleeves, charcoal pants, long legs, oval body. A side-by-side screenshot with Dame was viewed: the same look; the bow is part of the head and does not swing. |
+| Rebuild Pixie | Start from: Pixie gives a puppet like Pixie. | **Pass.** Puff hair with clips and pink back hair, sleepy face, cream skin, red top, cream midriff, thin arms, yellow egg hips, yellow cone legs, no chest forms. A side-by-side screenshot with Pixie was viewed: the same look on Custom's build. |
+| Rebuild Val | Start from: Val gives a puppet like Val. | **Pass.** Dark brown ponytail (tie in the top colour), grin, cream skin, white cropped tank with ab lines, small chest forms, bare arms, olive sturdy hips, boots. A side-by-side screenshot with Val was viewed: the same look without the camo spots. |
+| Preset edit and reset | Editing after a preset sets Start from to Custom; Start from: Custom restores the default look. | **Pass.** After Val, a hair colour change shows Start from: Custom and keeps the Val pieces. Start from: Custom shows all default inputs and groups (hair bob, torso/chest/hips dame, arm sleeve, legs long). |
+| Hair, face, torso, chest, hips, arms, legs | Each choice swaps only its own group, so pieces mix freely. | **Pass.** Hair: bob, bow, short, ponytail, puff, puff + back. Face: happy, sleepy, grin. Torso: oval, crop, tank. Chest: round, none, small. Hips: oval, egg, sturdy. Arms: long sleeves, bare arms, thin arms. Legs: long, boots, cones. Mixed looks were viewed: Pixie torso with Dame chest and hips and cone legs; Val torso with Dame chest and Pixie hips; Pixie torso with no chest and Val hips. The presets still set torso, chest and hips to their own puppet. |
+| Sliders | Width, head size and leg length change smoothly and stay attached. | **Pass.** Width 80 and 120 scale torso, chest forms, hips and legs; head 85 and 115 scale the head about the neck; leg length 85 and 120 stretch the legs from the hip joint. Screenshots of every setting were viewed. |
+| Drag still poses | A drag poses the puppet with any look; it does not change the panel. | **Pass.** With the mixed look above: right hand lifted 150 px gives handR -129.7°, sleeveR -107.7°, torso hangs at -30.5°; all parts settle back to rest 4.5 s after release. |
+| Save | The look survives a page reload. | **Pass.** A mixed look (Val torso, Dame chest, Pixie hips, short green hair, purple top and pants, thin arms, long legs, width 90, head 105, leg length 95) came back after a reload with the same controls and the same groups. |
+| Panel visibility and toggle | The button and panel show only for Custom; Done and Customize close and open the panel. | **Pass.** On 1440 x 810 the panel (15 rows) opens on the right at x 1166, y 117, 258 x 576, with the button reading "Done". The toggle closes it ("Customize") and opens it again. For Dame, Pixie and Val both are hidden; choosing Custom again reopens the panel on a wide screen. |
+| Phone | Button visible, panel closed at first, sheet fits with no sideways scroll and scrolls inside. | **Pass.** At 390 x 844 the sheet opens at x 10, y 360, 370 wide and 422 tall; the content is 574 tall and scrolls inside the sheet; page scroll width 390 equals the window width. |
+| Switcher and errors | Four boxes fit; no page errors. | **Pass.** Boxes at 1440 x 810 sit at x 593, 659, 725, 791 (56 px each); at 390 x 844 at x 80, 140, 200, 260 (50 px each). No page errors in any step. |
+
 ## Result
 
-All 12 checks pass, and Pixie matches her reference. The characters are simplified geometric interpretations, not duplicates of the reference drawing.
+All 12 checks pass for all four puppets, and Pixie matches her reference. The characters are simplified geometric interpretations, not duplicates of the reference drawing.
 
 The switcher was checked in headless Chrome at 1440 × 810 and 390 × 844: Dame shows first with her box active; a click on the Pixie box hides Dame and shows Pixie centered; a 150 px hand lift still hangs her (torso −38°), and she settles back to rest; a click on the Dame box hides Pixie and shows Dame again; no page errors. Screenshots of the switcher, both puppets on desktop and Pixie on the phone were viewed.
 

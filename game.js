@@ -165,10 +165,340 @@
     { id: "legHipR", parent: "hipR", child: "legR", pivot: [292, 540], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
   ];
 
+  /* ------------------------------------------------------------------ *
+   * Val: muscular woman in a light tank top and camo pants, dark hair in
+   * a high ponytail with a red tie. Broad shoulders, thick biceps, big
+   * fists, V-taper torso, sturdy hips and legs.
+   * ------------------------------------------------------------------ */
+  const VAL_BODY_DEFS = {
+    torso:    { cx: 230, cy: 320, ext: [102, 122], mass: 6.0, rg: 62, freq: 55, zeta: 0.8 },
+    head:     { cx: 230, cy: 138, ext: [92, 92],   mass: 3.4, rg: 54, freq: 0,  zeta: 0 },
+    ponytail: { cx: 330, cy: 114, ext: [48, 80],   mass: 0.55, rg: 26, freq: 0, zeta: 0 },
+    chestL:   { cx: 197, cy: 319, ext: [38, 38],   mass: 2.0, rg: 36, freq: 0,  zeta: 0 },
+    chestR:   { cx: 261, cy: 321, ext: [38, 38],   mass: 2.3, rg: 36, freq: 0,  zeta: 0 },
+    armL:     { cx: 117, cy: 333, ext: [82, 116],  mass: 1.9, rg: 60, freq: 0,  zeta: 0, gravity: true },
+    armR:     { cx: 343, cy: 333, ext: [82, 116],  mass: 1.9, rg: 60, freq: 0,  zeta: 0, gravity: true },
+    handL:    { cx: 40,  cy: 464, ext: [35, 35],   mass: 1.1, rg: 31, freq: 0,  zeta: 0, gravity: true },
+    handR:    { cx: 420, cy: 464, ext: [35, 35],   mass: 1.1, rg: 31, freq: 0,  zeta: 0, gravity: true },
+    hipL:     { cx: 170, cy: 494, ext: [80, 86],   mass: 4.0, rg: 68, freq: 0,  zeta: 0 },
+    hipR:     { cx: 292, cy: 498, ext: [84, 90],   mass: 4.4, rg: 72, freq: 0,  zeta: 0 },
+    legL:     { cx: 160, cy: 670, ext: [60, 106],  mass: 2.4, rg: 54, freq: 0,  zeta: 0 },
+    legR:     { cx: 300, cy: 670, ext: [60, 106],  mass: 2.6, rg: 56, freq: 0,  zeta: 0 },
+  };
+
+  // Same chain as the other two. The ponytail hangs from the head, the arms
+  // are soft and long-ranged, and the hips and legs are heavy to match.
+  const VAL_JOINT_DEFS = [
+    { id: "neck", parent: "torso", child: "head", pivot: [230, 222], k: 1100, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "ponytail", parent: "head", child: "ponytail", pivot: [292, 68], k: 850, zeta: 0.52, maxExt: 40, freq: 22, azeta: 0.5 },
+    { id: "chestL", parent: "torso", child: "chestL", pivot: [197, 319], k: 1000, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
+    { id: "chestR", parent: "torso", child: "chestR", pivot: [261, 321], k: 1020, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
+    { id: "shoulderL", parent: "torso", child: "armL", pivot: [156, 256], k: 2000, zeta: 0.5, maxExt: 30, freq: 12, azeta: 1.2 },
+    { id: "wristL", parent: "armL", child: "handL", pivot: [52, 433], k: 1200, zeta: 0.5, maxExt: 34, freq: 12, azeta: 1.2 },
+    { id: "shoulderR", parent: "torso", child: "armR", pivot: [304, 256], k: 2000, zeta: 0.5, maxExt: 30, freq: 12, azeta: 1.2 },
+    { id: "wristR", parent: "armR", child: "handR", pivot: [408, 433], k: 1200, zeta: 0.5, maxExt: 34, freq: 12, azeta: 1.2 },
+    { id: "hipL", parent: "torso", child: "hipL", pivot: [170, 494], k: 1000, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "hipR", parent: "torso", child: "hipR", pivot: [292, 498], k: 1000, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "legHipL", parent: "hipL", child: "legL", pivot: [160, 574], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
+    { id: "legHipR", parent: "hipR", child: "legR", pivot: [300, 574], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * Custom: same build and physics as Dame, without the bow. Its colours
+   * come from the palette table below.
+   * ------------------------------------------------------------------ */
+  const CUSTOM_BODY_DEFS = {
+    torso:    { cx: 230,   cy: 405,   ext: [118, 78],  mass: 6.0, rg: 62, freq: 55,   zeta: 0.8 },
+    // The head bounds cover every hair style, including the ponytail, and the
+    // head size slider range.
+    head:     { cx: 242,   cy: 140,   ext: [136, 104], mass: 3.4, rg: 54, freq: 0,    zeta: 0 },
+    hairBack: { cx: 320,   cy: 330,   ext: [62, 78],   mass: 1.5, rg: 58, freq: 0,    zeta: 0 },
+    chestL:   { cx: 183,   cy: 294,   ext: [52, 52],   mass: 2.2, rg: 42, freq: 0,    zeta: 0 },
+    chestR:   { cx: 267,   cy: 299,   ext: [61, 61],   mass: 2.7, rg: 50, freq: 0,    zeta: 0 },
+    sleeveL:  { cx: 110.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 0,    zeta: 0, gravity: true },
+    sleeveR:  { cx: 349.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 0,    zeta: 0, gravity: true },
+    handL:    { cx: 19,    cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 0,    zeta: 0, gravity: true },
+    handR:    { cx: 441,   cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 0,    zeta: 0, gravity: true },
+    hipL:     { cx: 149,   cy: 489,   ext: [75, 104],  mass: 4.0, rg: 66, freq: 0,    zeta: 0 },
+    hipR:     { cx: 309,   cy: 495,   ext: [97, 110],  mass: 4.8, rg: 76, freq: 0,    zeta: 0 },
+    legL:     { cx: 128.6, cy: 670.6, ext: [58, 94],   mass: 2.4, rg: 52, freq: 0,    zeta: 0 },
+    legR:     { cx: 283.5, cy: 680.4, ext: [62, 95],   mass: 2.6, rg: 54, freq: 0,    zeta: 0 },
+  };
+
+  // Same chain as Dame without the bow, plus the back hair that hangs from
+  // the head for the Puff + back style (same joint as Pixie's back hair).
+  const CUSTOM_JOINT_DEFS = JOINT_DEFS.filter((joint) => joint.id !== "bow").concat([
+    { id: "hairBack", parent: "head", child: "hairBack", pivot: [306, 246], k: 800, zeta: 0.5, maxExt: 36, freq: 14, azeta: 0.8 },
+  ]);
+
   const PUPPET_DEFS = [
     { id: "dame", parts: BODY_DEFS, joints: JOINT_DEFS },
     { id: "pixie", parts: PINK_BODY_DEFS, joints: PINK_JOINT_DEFS },
+    { id: "val", parts: VAL_BODY_DEFS, joints: VAL_JOINT_DEFS },
+    { id: "custom", parts: CUSTOM_BODY_DEFS, joints: CUSTOM_JOINT_DEFS },
   ];
+
+  /* ------------------------------------------------------------------ *
+   * Custom puppet colours. Each group is a list of palettes; a palette
+   * sets the CSS variables that the custom gradients read. The Customize
+   * panel picks from them.
+   * ------------------------------------------------------------------ */
+  const CUSTOM_GROUPS = {
+    hairColor: {
+      vars: ["--c-hair-0", "--c-hair-1", "--c-hair-2", "--c-hair-shine"],
+      palettes: [
+        ["#7e3d32", "#632b24", "#491d18", "#9b5141"], // auburn
+        ["#4a4d55", "#26282e", "#111216", "#6a6e7a"], // black
+        ["#ffe38a", "#e6bb52", "#b0822a", "#fff3c4"], // blonde
+        ["#ffa9d8", "#e96bb0", "#b04284", "#ffd0ec"], // pink
+        ["#7fc4ef", "#3f7fc0", "#234f86", "#b5e0fb"], // blue
+        ["#7fd08a", "#3e9a56", "#216238", "#b6ecc0"], // green
+        ["#ff7a5c", "#d8402e", "#92221b", "#ffb199"], // red
+        ["#ffffff", "#dfe3e8", "#9aa1ad", "#ffffff"], // silver
+        ["#b58cf0", "#7c4fc4", "#4c2b85", "#d7c0fa"], // purple
+        ["#4e3a34", "#33241f", "#1e1512", "#806458"], // dark brown
+      ],
+    },
+    top: {
+      vars: ["--c-top-0", "--c-top-1", "--c-top-2", "--c-top-3"],
+      palettes: [
+        ["#ff8a7a", "#e2503f", "#b3362a", "#7c211a"], // red
+        ["#7ab6cf", "#4a8ca8", "#356f88", "#234b5f"], // teal
+        ["#ffe98a", "#f3c62f", "#c99a1a", "#8f6a0d"], // yellow
+        ["#c9a6f5", "#8d5fd3", "#673fa8", "#422771"], // purple
+        ["#b9e87a", "#7fbf3f", "#5a9128", "#3b6217"], // lime
+        ["#ffb36b", "#f0862f", "#c2601a", "#823f0d"], // orange
+        ["#ffffff", "#e3e6e0", "#b9bfba", "#8a938e"], // white
+        ["#5c6068", "#383c43", "#22252a", "#111316"], // black
+        ["#8fd6de", "#3fa6b8", "#2a7a8c", "#174b58"], // aqua
+      ],
+    },
+    pants: {
+      vars: ["--c-pants-0", "--c-pants-1", "--c-pants-2", "--c-pants-3"],
+      palettes: [
+        ["#4a5d8f", "#2f3f6a", "#1f2b4a", "#131b30"], // navy
+        ["#5d5e60", "#3f4042", "#2c2d2e", "#1f2021"], // charcoal
+        ["#8a8f56", "#63683b", "#454a28", "#2c3019"], // olive
+        ["#9a7350", "#74522f", "#52381f", "#332312"], // brown
+        ["#8a6fb5", "#5f4787", "#412f5e", "#291c3d"], // purple
+        ["#a34a44", "#7c2f2b", "#57201d", "#371311"], // red
+        ["#5c9a6a", "#3d7350", "#2a5339", "#183523"], // green
+        ["#f2f3ee", "#d3d6cf", "#a9aea7", "#7d837d"], // white
+        ["#6f8fa8", "#45657f", "#2c4559", "#182937"], // denim
+        ["#fff38a", "#f0c824", "#d4a413", "#a87d0b"], // yellow
+      ],
+    },
+    skin: {
+      vars: ["--c-skin-0", "--c-skin-1", "--c-skin-2"],
+      palettes: [
+        ["#fff1e0", "#f8d9bd", "#d3a887"], // light peach
+        ["#fffee6", "#fbf6d7", "#dcd5af"], // cream
+        ["#ffe3c2", "#efc193", "#bf8a5f"], // tan
+        ["#e8b98f", "#c98e5f", "#8f5c3a"], // brown
+        ["#b9805a", "#8f5a3c", "#5e3824"], // deep brown
+        ["#cfe9d2", "#9fd0a8", "#5f9a70"], // green
+        ["#c9d6f5", "#93a7e0", "#5a6fb0"], // blue
+      ],
+    },
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Custom puppet look: colours, piece styles and size fit. The Customize
+   * panel writes to customChoice; applyCustom() repaints the puppet.
+   * ------------------------------------------------------------------ */
+  const CUSTOM_KEY = "draggableDame.custom";
+  // Default look: light peach skin, blonde bob hair, happy face, Dame torso,
+  // chest and hips, red top, long sleeves, navy pants, long legs, sizes at 100.
+  const CUSTOM_DEFAULTS = {
+    preset: "custom",
+    hairStyle: "bob",
+    hairColor: 2,
+    faceStyle: "happy",
+    skin: 0,
+    torso: "dame",
+    chest: "dame",
+    hips: "dame",
+    top: 0,
+    arms: "sleeve",
+    pants: 0,
+    legs: "long",
+    width: 100,
+    head: 100,
+    legLen: 100,
+  };
+  // Torso, chest and hips each pick their own shape by its source puppet:
+  // dame, pixie or val.
+  const CUSTOM_STYLES = {
+    hairStyle: ["bob", "bow", "short", "pony", "puff", "puffback"],
+    faceStyle: ["happy", "sleepy", "grin"],
+    torso: ["dame", "pixie", "val"],
+    chest: ["dame", "pixie", "val"],
+    hips: ["dame", "pixie", "val"],
+    arms: ["sleeve", "muscle", "thin"],
+    legs: ["long", "boots", "cones"],
+  };
+  // Start-from presets that rebuild the three existing puppets in the creator.
+  // Index names: skin 1 = cream; hair 0 = auburn, 3 = pink, 9 = dark brown;
+  // top 0 = red, 1 = teal, 6 = white; pants 1 = charcoal, 2 = olive, 9 = yellow.
+  const CUSTOM_PRESETS = {
+    custom: CUSTOM_DEFAULTS,
+    dame: { preset: "dame", hairStyle: "bow", hairColor: 0, faceStyle: "happy", skin: 1, torso: "dame", chest: "dame", hips: "dame", top: 1, arms: "sleeve", pants: 1, legs: "long", width: 100, head: 100, legLen: 100 },
+    pixie: { preset: "pixie", hairStyle: "puffback", hairColor: 3, faceStyle: "sleepy", skin: 1, torso: "pixie", chest: "pixie", hips: "pixie", top: 0, arms: "thin", pants: 9, legs: "cones", width: 100, head: 100, legLen: 100 },
+    val: { preset: "val", hairStyle: "pony", hairColor: 9, faceStyle: "grin", skin: 1, torso: "val", chest: "val", hips: "val", top: 6, arms: "muscle", pants: 2, legs: "boots", width: 100, head: 100, legLen: 100 },
+  };
+  const CUSTOM_SLIDERS = { width: [80, 120], head: [85, 115], legLen: [85, 120] };
+  const customChoice = { ...CUSTOM_DEFAULTS };
+  const inRange = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+  // Variant groups ([data-v]) in the custom puppet, and the .fit wrapper in
+  // each part that carries the size sliders.
+  const customVariants = Array.from(rig.querySelectorAll(".puppet--custom [data-v]"));
+  const customFits = {};
+  rig.querySelectorAll(".puppet--custom .body[data-body] .fit").forEach((fit) => {
+    customFits[fit.parentElement.dataset.body] = fit;
+  });
+
+  function applyFit() {
+    const w = customChoice.width / 100;
+    const h = customChoice.head / 100;
+    const l = customChoice.legLen / 100;
+    const set = (part, ax, ay, sx, sy) => {
+      const fit = customFits[part];
+      if (fit) fit.setAttribute("transform", `translate(${ax} ${ay}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-ax} ${-ay})`);
+    };
+    // Width scales the torso, chest forms, hips and legs around their centers.
+    set("torso", 230, 405, w, 1);
+    set("chestL", 183, 294, w, 1);
+    set("chestR", 267, 299, w, 1);
+    set("hipL", 149, 489, w, 1);
+    set("hipR", 309, 495, w, 1);
+    // Legs also stretch down from the hip joint as they get longer.
+    set("legL", 138, 603, w, l);
+    set("legR", 295, 612, w, l);
+    // Head size scales the whole head around the neck joint.
+    set("head", 244, 224, h, h);
+  }
+
+  function applyCustom(save) {
+    const root = document.documentElement.style;
+    for (const [group, def] of Object.entries(CUSTOM_GROUPS)) {
+      const palette = def.palettes[customChoice[group]] || def.palettes[0];
+      def.vars.forEach((name, i) => root.setProperty(name, palette[i]));
+    }
+    const on = new Set([
+      `hair-${customChoice.hairStyle}`,
+      `back-${customChoice.hairStyle}`,
+      `face-${customChoice.faceStyle}`,
+      `torso-${customChoice.torso}`,
+      `chest-${customChoice.chest}`,
+      `hips-${customChoice.hips}`,
+      `arm-${customChoice.arms}`,
+      `legs-${customChoice.legs}`,
+    ]);
+    for (const el of customVariants) el.style.display = on.has(el.dataset.v) ? "" : "none";
+    applyFit();
+    if (save) {
+      try {
+        localStorage.setItem(CUSTOM_KEY, JSON.stringify(customChoice));
+      } catch {
+        // Storage is blocked or full: the look still changes for this visit.
+      }
+    }
+  }
+
+  // Load a saved look field by field and ignore bad values.
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "null");
+    if (saved) {
+      for (const [key, def] of Object.entries(CUSTOM_GROUPS)) {
+        const i = Number(saved[key]);
+        if (Number.isInteger(i) && i >= 0 && i < def.palettes.length) customChoice[key] = i;
+      }
+      for (const [key, list] of Object.entries(CUSTOM_STYLES)) {
+        if (list.includes(saved[key])) customChoice[key] = saved[key];
+      }
+      if (typeof saved.preset === "string" && saved.preset in CUSTOM_PRESETS) customChoice.preset = saved.preset;
+      for (const [key, range] of Object.entries(CUSTOM_SLIDERS)) {
+        const v = Number(saved[key]);
+        if (Number.isFinite(v)) customChoice[key] = inRange(Math.round(v), range[0], range[1]);
+      }
+    }
+  } catch {
+    // Bad saved data or blocked storage: keep the default look.
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Customize panel: shown only while the Custom puppet is active.
+   * ------------------------------------------------------------------ */
+  const customPanel = document.getElementById("customPanel");
+  const customToggle = document.getElementById("customToggle");
+  const customInputs = {
+    preset: "optPreset",
+    hairStyle: "optHairStyle",
+    hairColor: "optHairColor",
+    faceStyle: "optFace",
+    skin: "optSkin",
+    torso: "optTorso",
+    chest: "optChest",
+    hips: "optHips",
+    top: "optTop",
+    arms: "optArms",
+    pants: "optPants",
+    legs: "optLegs",
+    width: "optWidth",
+    head: "optHead",
+    legLen: "optLegLen",
+  };
+
+  function syncPanel() {
+    for (const [key, id] of Object.entries(customInputs)) {
+      const input = document.getElementById(id);
+      if (input) input.value = String(customChoice[key]);
+    }
+  }
+
+  for (const [key, id] of Object.entries(customInputs)) {
+    const input = document.getElementById(id);
+    if (!input) continue;
+    input.addEventListener("input", () => {
+      // "Start from" fills every control at once.
+      if (key === "preset") {
+        const preset = CUSTOM_PRESETS[input.value];
+        if (!preset) return;
+        Object.assign(customChoice, preset);
+        customChoice.preset = input.value;
+        syncPanel();
+        applyCustom(true);
+        return;
+      }
+      if (key in CUSTOM_SLIDERS) {
+        const range = CUSTOM_SLIDERS[key];
+        customChoice[key] = inRange(Math.round(Number(input.value)), range[0], range[1]);
+      } else if (CUSTOM_GROUPS[key]) {
+        const i = Number(input.value);
+        if (Number.isInteger(i) && i >= 0 && i < CUSTOM_GROUPS[key].palettes.length) customChoice[key] = i;
+      } else if (CUSTOM_STYLES[key] && CUSTOM_STYLES[key].includes(input.value)) {
+        customChoice[key] = input.value;
+      }
+      // Any change after a preset makes the look a custom one.
+      if (customChoice.preset !== "custom") {
+        customChoice.preset = "custom";
+        const presetInput = document.getElementById(customInputs.preset);
+        if (presetInput) presetInput.value = "custom";
+      }
+      applyCustom(true);
+    });
+  }
+
+  function setPanelOpen(open) {
+    customPanel.hidden = !open;
+    customToggle.setAttribute("aria-expanded", String(open));
+    customToggle.textContent = open ? "Done" : "Customize";
+  }
+
+  customToggle.addEventListener("click", () => setPanelOpen(customPanel.hidden));
+  syncPanel();
+  applyCustom(false);
 
   const bodyEls = new Map();
   rig.querySelectorAll(".body[data-body]").forEach((el) => {
@@ -846,6 +1176,8 @@
   const RIG_LABELS = {
     dame: "Draggable Dame, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the boxes at the top to switch puppets.",
     pixie: "Draggable Pixie, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the boxes at the top to switch puppets.",
+    val: "Draggable Val, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the boxes at the top to switch puppets.",
+    custom: "Draggable Custom, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the Customize button to change her hair, face, arms, legs, colours and size. Use the boxes at the top to switch puppets.",
   };
 
   function showPuppet(id) {
@@ -875,6 +1207,12 @@
       button.setAttribute("aria-pressed", String(on));
     }
     rig.setAttribute("aria-label", RIG_LABELS[activeId] || RIG_LABELS.dame);
+
+    // The Customize button and panel belong to the Custom puppet only. The
+    // panel opens on wide screens and starts closed on small ones.
+    const onCustom = activeId === "custom";
+    customToggle.hidden = !onCustom;
+    setPanelOpen(onCustom && window.innerWidth >= 900);
 
     updateView();
   }
