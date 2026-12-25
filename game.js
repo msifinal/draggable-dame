@@ -17,28 +17,46 @@
 
   const LINEAR_DAMPING = 4.0;
   const ANGULAR_DAMPING = 1.6;
+  // While a part is held, the puppet swings more freely. This lets the body
+  // turn over and hang below the held part quickly.
+  const HOLD_LINEAR_DAMPING = 2.0;
+  const HOLD_ANGULAR_DAMPING = 0.6;
   const MAX_SPEED = 2600;
   const MAX_OMEGA = 14;
-  const MAX_JOINT_FORCE = 15000;
+  // Joints can pull hard enough to hold the whole puppet up by one small
+  // part, so a held limb carries the body without tearing away from it.
+  const MAX_JOINT_FORCE = 35000;
   const BOUND_BOUNCE = 0.15;
   const RELEASE_KEEP = 0.55;
 
-  // The pointer pulls the grabbed part with a soft spring. The torso also
-  // gets a weaker pull so the whole body follows a drag. Limbs still move
-  // through their joints, stretch, swing and catch up on their own.
+  // The pointer pulls the grabbed part with a soft spring. The grabbed
+  // part leads and the rest of the puppet follows through the joints.
   const POINTER_SPRING = 1400;
   const POINTER_DAMPING = 2 * 0.85 * Math.sqrt(POINTER_SPRING);
   const MAX_POINTER_ACCEL = 7000;
-  const DRAG_ASSIST = 0.85;
+  // Light parts get a firmer grip. The pointer pulls a light part as if it
+  // had at least this mass, so a hand, foot or bow can hold the whole
+  // puppet up.
+  const GRIP_MASS = 5.0;
   // Extra stiffness on the joints next to the grabbed part, so the closest
   // parts of the skeleton follow the drag first and fastest.
   const FOLLOW_BOOST = 1.8;
 
-  // Gravity pulls on the arms only, and the same way on both arms. Both
-  // sleeves and both hands get this downward pull. It is close to real
-  // gravity at the puppet's scale (about 2.4 mm per design unit). The rest
-  // of the puppet hangs from the torso and is not pulled down.
-  const GRAVITY = 3600;
+  // With nothing held, gravity pulls only the arms, so the puppet floats
+  // upright and both arms hang down and out. While a part is held, gravity
+  // pulls every part: the held part hangs from the pointer and the rest of
+  // the puppet hangs below it. Hold a foot or a leg up and the head turns
+  // to face down.
+  const GRAVITY = 480;
+  // Gravity while a part is held. It is set so the pointer can lift the
+  // whole puppet quickly by any one part, and so the body swings round to
+  // hang below the held part within about two seconds. Every joint can
+  // carry the body's weight at this value without tearing apart.
+  const HOLD_GRAVITY = 600;
+  // Largest righting torque the torso can use when it springs back upright.
+  // It is capped so a puppet released head-down rights itself smoothly
+  // instead of snapping back.
+  const MAX_RIGHTING_TORQUE = 6.0e6;
 
   // Sleep thresholds keep the page quiet when nothing moves.
   const SLEEP_MOTION = 0.12;
@@ -83,18 +101,24 @@
    * right sleeve, so both arms hang and swing the same way under gravity.
    * ------------------------------------------------------------------ */
   const JOINT_DEFS = [
-    { id: "neck", parent: "torso", child: "head", pivot: [244, 224], k: 1100, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
-    { id: "bow", parent: "head", child: "bow", pivot: [326, 78], k: 850, zeta: 0.52, maxExt: 16, freq: 22, azeta: 0.5 },
+    // The neck, bow and hip joints carry the whole body when the puppet
+    // hangs from the head, the bow or a leg, so their stretch limit is high
+    // enough to hold that weight. Normal drags stay well below the limit.
+    { id: "neck", parent: "torso", child: "head", pivot: [244, 224], k: 1100, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "bow", parent: "head", child: "bow", pivot: [326, 78], k: 850, zeta: 0.52, maxExt: 40, freq: 22, azeta: 0.5 },
     { id: "chestL", parent: "torso", child: "chestL", pivot: [183, 294], k: 1000, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
     { id: "chestR", parent: "torso", child: "chestR", pivot: [267, 299], k: 1020, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
-    // The shoulder and wrist springs are stiff so the hanging arm weight
-    // (mass 2.5 x GRAVITY) stretches them by less than 1 px at rest.
-    { id: "shoulderL", parent: "torso", child: "sleeveL", pivot: [168, 240], k: 8000, zeta: 0.6, maxExt: 20, freq: 30, azeta: 1.6 },
-    { id: "wristL", parent: "sleeveL", child: "handL", pivot: [37, 361], k: 4800, zeta: 0.55, maxExt: 18, freq: 30, azeta: 1.4 },
-    { id: "shoulderR", parent: "torso", child: "sleeveR", pivot: [292, 240], k: 8000, zeta: 0.6, maxExt: 20, freq: 30, azeta: 1.6 },
-    { id: "wristR", parent: "sleeveR", child: "handR", pivot: [423, 361], k: 4800, zeta: 0.55, maxExt: 18, freq: 30, azeta: 1.4 },
-    { id: "hipL", parent: "torso", child: "hipL", pivot: [149, 489], k: 1000, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
-    { id: "hipR", parent: "torso", child: "hipR", pivot: [309, 495], k: 1000, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
+    // The arm joints use soft pivot springs like the leg joints, and weak
+    // angle springs, so the arms stretch and turn through a very wide
+    // range: a held hand can rise high above the head and the whole body
+    // can hang from it. The angle springs are damped so the arms do not
+    // swing like pendulums.
+    { id: "shoulderL", parent: "torso", child: "sleeveL", pivot: [168, 240], k: 2000, zeta: 0.5, maxExt: 30, freq: 12, azeta: 1.2 },
+    { id: "wristL", parent: "sleeveL", child: "handL", pivot: [37, 361], k: 1200, zeta: 0.5, maxExt: 34, freq: 12, azeta: 1.2 },
+    { id: "shoulderR", parent: "torso", child: "sleeveR", pivot: [292, 240], k: 2000, zeta: 0.5, maxExt: 30, freq: 12, azeta: 1.2 },
+    { id: "wristR", parent: "sleeveR", child: "handR", pivot: [423, 361], k: 1200, zeta: 0.5, maxExt: 34, freq: 12, azeta: 1.2 },
+    { id: "hipL", parent: "torso", child: "hipL", pivot: [149, 489], k: 1000, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
+    { id: "hipR", parent: "torso", child: "hipR", pivot: [309, 495], k: 1000, zeta: 0.55, maxExt: 36, freq: 20, azeta: 0.55 },
     { id: "legHipL", parent: "hipL", child: "legL", pivot: [138, 603], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
     { id: "legHipR", parent: "hipR", child: "legR", pivot: [295, 612], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
   ];
@@ -385,19 +409,14 @@
     }
 
     // The grabbed part gets the full pull, at the grabbed point so an
-    // off-center grab can turn it. The rest of the body is pulled through
-    // the joints. A weaker pull on the torso helps the whole body travel
-    // with the pointer while limbs still stretch, swing and catch up.
-    const fx = ax * grabbed.mass;
-    const fy = ay * grabbed.mass;
+    // off-center grab can turn it. The rest of the body follows through
+    // the joints and hangs from the held part.
+    const grip = Math.max(grabbed.mass, GRIP_MASS);
+    const fx = ax * grip;
+    const fy = ay * grip;
     grabbed.fx += fx;
     grabbed.fy += fy;
     grabbed.torque += rx * fy - ry * fx;
-
-    if (grabbed !== torso) {
-      torso.fx += ax * DRAG_ASSIST * torso.mass;
-      torso.fy += ay * DRAG_ASSIST * torso.mass;
-    }
   }
 
   function stepPhysics(dt, now) {
@@ -412,6 +431,13 @@
       applyJoint(joint, boost);
     }
 
+    // While a part is held, every part feels gravity, so the puppet hangs
+    // from the held part. The torso upright spring is off so the body can
+    // turn over. When nothing is held, only the arms feel gravity and the
+    // torso holds them up, so the puppet floats upright.
+    const holding = !!drag;
+    const linearDamping = holding ? HOLD_LINEAR_DAMPING : LINEAR_DAMPING;
+    const angularDamping = holding ? HOLD_ANGULAR_DAMPING : ANGULAR_DAMPING;
     let armWeight = 0;
 
     for (const body of bodies) {
@@ -419,27 +445,32 @@
       // their rest angle through their joint hinges, so they follow the
       // body and swing as arms, hands, hips, legs and head.
       if (body.kAng > 0) {
-        body.torque -= body.kAng * body.a + body.cAng * body.omega;
+        if (!holding) {
+          const upright = -(body.kAng * body.a + body.cAng * body.omega);
+          body.torque += clamp(upright, -MAX_RIGHTING_TORQUE, MAX_RIGHTING_TORQUE);
+        }
       }
 
-      // Gravity pulls the arms down. Both sleeves and both hands get the
-      // same pull, so both arms hang and swing the same way.
-      if (body.gravity) {
-        const weight = body.mass * GRAVITY;
+      // Gravity pulls down. Both sleeves and both hands get the same pull,
+      // so both arms hang and swing the same way. A held part carries the
+      // whole puppet, so then every part gets the pull.
+      if (holding || body.gravity) {
+        const weight = body.mass * (holding ? HOLD_GRAVITY : GRAVITY);
         body.fy += weight;
-        armWeight += weight;
+        if (!holding) armWeight += weight;
       }
 
       // Light global damping lets the whole puppet drift to a stop.
-      body.fx -= body.mass * LINEAR_DAMPING * body.vx;
-      body.fy -= body.mass * LINEAR_DAMPING * body.vy;
-      body.torque -= body.inertia * ANGULAR_DAMPING * body.omega;
+      body.fx -= body.mass * linearDamping * body.vx;
+      body.fy -= body.mass * linearDamping * body.vy;
+      body.torque -= body.inertia * angularDamping * body.omega;
     }
 
-    // The torso carries the weight of both arms, as if a hand holds the
-    // puppet up by the body. The arms pull on the shoulders and the torso
-    // holds them up, so the puppet does not fall and the arms still hang.
-    torso.fy -= armWeight;
+    // With nothing held, the torso carries the weight of both arms, as if
+    // a hand holds the puppet up by the body. The arms pull on the
+    // shoulders and the torso holds them up, so the puppet does not fall
+    // and the arms still hang.
+    if (!holding) torso.fy -= armWeight;
 
     if (drag) applyPointerForce(dt, now);
 
