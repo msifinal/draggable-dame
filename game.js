@@ -176,6 +176,8 @@
   }
 
   const puppets = PUPPET_DEFS.map((def, index) => {
+    const el = rig.querySelector(`.puppet--${def.id}`);
+    if (!el) throw new Error(`Missing puppet group: ${def.id}`);
     const bodies = [];
     const bodyById = new Map();
 
@@ -245,6 +247,7 @@
 
     return {
       id: def.id,
+      el,
       // -1 puts the puppet left of the stage center, +1 to the right.
       slot: index === 0 ? -1 : 1,
       bodies,
@@ -261,6 +264,11 @@
 
   const puppetById = new Map(puppets.map((p) => [p.id, p]));
   const allBodies = puppets.flatMap((p) => p.bodies);
+
+  // One puppet is shown at a time. The switcher boxes choose which one.
+  const switchButtons = Array.from(document.querySelectorAll(".switch[data-puppet]"));
+  let activeId = "dame";
+  const isShown = (puppet) => puppet.id === activeId;
 
   /* ------------------------------------------------------------------ *
    * View mapping: design units -> stage pixels
@@ -327,9 +335,11 @@
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     const floorH = floor.offsetHeight;
-    // Both puppets stand side by side at the same scale.
-    const gap = Math.max(8, w * 0.02);
-    const buddyW = Math.min((w * 0.94 - gap * (puppets.length - 1)) / puppets.length, h * 0.46, 470);
+    // The shown puppet stands centered at full size. If more than one
+    // puppet is ever shown together, they share the width side by side.
+    const shown = puppets.filter(isShown);
+    const gap = shown.length > 1 ? Math.max(8, w * 0.02) : 0;
+    const buddyW = Math.min((w * (shown.length > 1 ? 0.94 : 0.8) - gap * (shown.length - 1)) / shown.length, h * 0.46, 470);
     const k = buddyW / DESIGN_W;
     const spacing = buddyW + gap;
 
@@ -343,8 +353,8 @@
     view.homeY = h - floorH + floorH * 0.15 - 372 * k;
 
     for (const puppet of puppets) {
-      const slot = (puppet.slot * (puppets.length - 1)) / 2;
-      puppet.homeX = w * 0.5 + slot * spacing;
+      const idx = shown.indexOf(puppet);
+      puppet.homeX = w * 0.5 + (idx < 0 ? 0 : (idx - (shown.length - 1) / 2) * spacing);
 
       // Keep every part inside the stage, with a small edge pad in pixels.
       puppet.left = ORIGIN_X + (EDGE_PAD - puppet.homeX) / k;
@@ -365,6 +375,7 @@
     const kText = k.toFixed(5);
 
     for (const puppet of puppets) {
+      if (!isShown(puppet)) continue;
       for (const body of puppet.bodies) {
         const sx = puppet.homeX + (body.x - ORIGIN_X) * k;
         const sy = homeY + (body.y - ORIGIN_Y) * k;
@@ -486,6 +497,7 @@
 
   function stepPhysics(dt, now) {
     for (const puppet of puppets) {
+      if (!isShown(puppet)) continue;
       const holding = !!drag && drag.puppet === puppet;
 
       for (const body of puppet.bodies) {
@@ -542,6 +554,7 @@
     if (drag) applyPointerForce(dt, now);
 
     for (const puppet of puppets) {
+      if (!isShown(puppet)) continue;
       for (const body of puppet.bodies) {
         body.vx += (body.fx / body.mass) * dt;
         body.vy += (body.fy / body.mass) * dt;
@@ -566,12 +579,18 @@
 
   function motionAmount() {
     let motion = 0;
-    for (const body of allBodies) {
-      motion += Math.abs(body.vx) + Math.abs(body.vy);
-      motion += Math.abs(body.omega) * body.rg * 0.6;
-    }
-    motion /= allBodies.length;
+    let count = 0;
     for (const puppet of puppets) {
+      if (!isShown(puppet)) continue;
+      for (const body of puppet.bodies) {
+        motion += Math.abs(body.vx) + Math.abs(body.vy);
+        motion += Math.abs(body.omega) * body.rg * 0.6;
+        count++;
+      }
+    }
+    motion /= count || 1;
+    for (const puppet of puppets) {
+      if (!isShown(puppet)) continue;
       for (const joint of puppet.joints) {
         motion += Math.abs(joint.lastExt) * 0.08;
         motion += Math.abs(joint.lastAngle) * joint.child.rg * 0.08;
@@ -814,6 +833,52 @@
       if (!sleeping) kickFallback();
     }
   });
+
+  /* ------------------------------------------------------------------ *
+   * Switcher: show one puppet at a time. The boxes at the top choose it.
+   * ------------------------------------------------------------------ */
+  const RIG_LABELS = {
+    dame: "Draggable Dame, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the boxes at the top to switch puppets.",
+    pixie: "Draggable Pixie, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around. Use the boxes at the top to switch puppets.",
+  };
+
+  function showPuppet(id) {
+    const next = puppetById.get(id);
+    if (!next || id === activeId) return;
+
+    // A drag that is still down ends before the puppet goes away.
+    if (drag) endDrag(null);
+
+    const leaving = puppetById.get(activeId);
+    activeId = id;
+
+    for (const puppet of puppets) {
+      puppet.el.style.display = isShown(puppet) ? "" : "none";
+    }
+
+    // The hidden puppet stays where it was left, with no leftover speed.
+    for (const body of leaving.bodies) {
+      body.vx = 0;
+      body.vy = 0;
+      body.omega = 0;
+    }
+
+    for (const button of switchButtons) {
+      const on = button.dataset.puppet === activeId;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+    rig.setAttribute("aria-label", RIG_LABELS[activeId] || RIG_LABELS.dame);
+
+    updateView();
+  }
+
+  for (const puppet of puppets) {
+    puppet.el.style.display = isShown(puppet) ? "" : "none";
+  }
+  for (const button of switchButtons) {
+    button.addEventListener("click", () => showPuppet(button.dataset.puppet));
+  }
 
   updateView();
   requestAnimationFrame(frame);

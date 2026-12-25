@@ -56,7 +56,7 @@ Stretch is the gap between the two pivot points of a joint, in screen pixels. An
 
 ## Second puppet (Pixie)
 
-Pixie is the pink-haired woman from the right half of the reference comic. She stands to the right of Dame. Both puppets use the same scale and the same physics. A drag on one puppet does not move the other. The scene is smaller so both fit: at 1440 × 810 the scale is the same as before (0.72), and on the phone it is 0.34 instead of 0.6.
+Pixie is the pink-haired woman from the right half of the reference comic. Only one puppet is shown at a time, centered at the old full size (0.72 on desktop, 0.6 on the phone). Two small boxes with a head icon of each puppet sit at the top center of the stage; the active box is bright with a green rim, the other is dim. Tap or click a box to switch. The hidden puppet keeps its pose and rests where it was left. Each puppet uses the same physics as before.
 
 | Check | Pass looks like | Result |
 |-------|-----------------|--------|
@@ -69,5 +69,7 @@ Pixie is the pink-haired woman from the right half of the reference comic. She s
 ## Result
 
 All 12 checks pass, and Pixie matches her reference. The characters are simplified geometric interpretations, not duplicates of the reference drawing.
+
+The switcher was checked in headless Chrome at 1440 × 810 and 390 × 844: Dame shows first with her box active; a click on the Pixie box hides Dame and shows Pixie centered; a 150 px hand lift still hangs her (torso −38°), and she settles back to rest; a click on the Dame box hides Pixie and shows Dame again; no page errors. Screenshots of the switcher, both puppets on desktop and Pixie on the phone were viewed.
 
 Verified at 1440 × 810 and 390 × 844 with real mouse drags and emulated touch in headless Chrome for the holds and drags listed above, plus screenshots of the hold poses and the rest pose for both puppets. A physical touch device, Safari and Firefox were not tested.
