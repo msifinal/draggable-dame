@@ -34,6 +34,12 @@
   // parts of the skeleton follow the drag first and fastest.
   const FOLLOW_BOOST = 1.8;
 
+  // Gravity pulls on the arms only, and the same way on both arms. Both
+  // sleeves and both hands get this downward pull. It is close to real
+  // gravity at the puppet's scale (about 2.4 mm per design unit). The rest
+  // of the puppet hangs from the torso and is not pulled down.
+  const GRAVITY = 3600;
+
   // Sleep thresholds keep the page quiet when nothing moves.
   const SLEEP_MOTION = 0.12;
   const SLEEP_DELAY = 0.2;
@@ -49,10 +55,10 @@
     bow:      { cx: 350.5, cy: 58.8,  ext: [42, 32],   mass: 0.55, rg: 24, freq: 0,   zeta: 0 },
     chestL:   { cx: 183,   cy: 294,   ext: [52, 52],   mass: 2.2, rg: 42, freq: 0,    zeta: 0 },
     chestR:   { cx: 267,   cy: 299,   ext: [61, 61],   mass: 2.7, rg: 50, freq: 0,    zeta: 0 },
-    sleeveL:  { cx: 123,   cy: 294,   ext: [74, 76],   mass: 1.5, rg: 52, freq: 0,    zeta: 0 },
-    sleeveR:  { cx: 349.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 0,    zeta: 0 },
-    handL:    { cx: 163,   cy: 200,   ext: [31, 31],   mass: 1.0, rg: 28, freq: 0,    zeta: 0 },
-    handR:    { cx: 441,   cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 0,    zeta: 0 },
+    sleeveL:  { cx: 110.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 0,    zeta: 0, gravity: true },
+    sleeveR:  { cx: 349.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 0,    zeta: 0, gravity: true },
+    handL:    { cx: 19,    cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 0,    zeta: 0, gravity: true },
+    handR:    { cx: 441,   cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 0,    zeta: 0, gravity: true },
     hipL:     { cx: 149,   cy: 489,   ext: [75, 104],  mass: 4.0, rg: 66, freq: 0,    zeta: 0 },
     hipR:     { cx: 309,   cy: 495,   ext: [97, 110],  mass: 4.8, rg: 76, freq: 0,    zeta: 0 },
     legL:     { cx: 128.6, cy: 670.6, ext: [58, 94],   mass: 2.4, rg: 52, freq: 0,    zeta: 0 },
@@ -71,16 +77,22 @@
    * The chain is: torso -> head -> bow, torso -> chests, torso -> sleeves
    * -> hands, and torso -> hips -> legs. Drag a limb and the force goes
    * up the chain, so the body follows the same way an arm or leg pulls.
+   *
+   * Both arms use the same joints with the same settings, at shoulders
+   * mirrored about the torso center (x = 230). The left sleeve mirrors the
+   * right sleeve, so both arms hang and swing the same way under gravity.
    * ------------------------------------------------------------------ */
   const JOINT_DEFS = [
     { id: "neck", parent: "torso", child: "head", pivot: [244, 224], k: 1100, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
     { id: "bow", parent: "head", child: "bow", pivot: [326, 78], k: 850, zeta: 0.52, maxExt: 16, freq: 22, azeta: 0.5 },
     { id: "chestL", parent: "torso", child: "chestL", pivot: [183, 294], k: 1000, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
     { id: "chestR", parent: "torso", child: "chestR", pivot: [267, 299], k: 1020, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
-    { id: "shoulderL", parent: "torso", child: "sleeveL", pivot: [160, 258], k: 520, zeta: 0.52, maxExt: 30, freq: 18, azeta: 0.55 },
-    { id: "wristL", parent: "sleeveL", child: "handL", pivot: [162, 225], k: 460, zeta: 0.5, maxExt: 26, freq: 20, azeta: 0.52 },
-    { id: "shoulderR", parent: "torso", child: "sleeveR", pivot: [292, 240], k: 520, zeta: 0.52, maxExt: 30, freq: 18, azeta: 0.55 },
-    { id: "wristR", parent: "sleeveR", child: "handR", pivot: [423, 361], k: 460, zeta: 0.5, maxExt: 26, freq: 20, azeta: 0.52 },
+    // The shoulder and wrist springs are stiff so the hanging arm weight
+    // (mass 2.5 x GRAVITY) stretches them by less than 1 px at rest.
+    { id: "shoulderL", parent: "torso", child: "sleeveL", pivot: [168, 240], k: 8000, zeta: 0.6, maxExt: 20, freq: 30, azeta: 1.6 },
+    { id: "wristL", parent: "sleeveL", child: "handL", pivot: [37, 361], k: 4800, zeta: 0.55, maxExt: 18, freq: 30, azeta: 1.4 },
+    { id: "shoulderR", parent: "torso", child: "sleeveR", pivot: [292, 240], k: 8000, zeta: 0.6, maxExt: 20, freq: 30, azeta: 1.6 },
+    { id: "wristR", parent: "sleeveR", child: "handR", pivot: [423, 361], k: 4800, zeta: 0.55, maxExt: 18, freq: 30, azeta: 1.4 },
     { id: "hipL", parent: "torso", child: "hipL", pivot: [149, 489], k: 1000, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
     { id: "hipR", parent: "torso", child: "hipR", pivot: [309, 495], k: 1000, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
     { id: "legHipL", parent: "hipL", child: "legL", pivot: [138, 603], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
@@ -110,6 +122,7 @@
       mass,
       inertia,
       rg: def.rg,
+      gravity: !!def.gravity,
       kAng: inertia * def.freq * def.freq,
       cAng: 2 * def.zeta * inertia * def.freq,
       x: def.cx,
@@ -399,6 +412,8 @@
       applyJoint(joint, boost);
     }
 
+    let armWeight = 0;
+
     for (const body of bodies) {
       // Only the torso has its own upright spring. The other parts keep
       // their rest angle through their joint hinges, so they follow the
@@ -407,11 +422,24 @@
         body.torque -= body.kAng * body.a + body.cAng * body.omega;
       }
 
+      // Gravity pulls the arms down. Both sleeves and both hands get the
+      // same pull, so both arms hang and swing the same way.
+      if (body.gravity) {
+        const weight = body.mass * GRAVITY;
+        body.fy += weight;
+        armWeight += weight;
+      }
+
       // Light global damping lets the whole puppet drift to a stop.
       body.fx -= body.mass * LINEAR_DAMPING * body.vx;
       body.fy -= body.mass * LINEAR_DAMPING * body.vy;
       body.torque -= body.inertia * ANGULAR_DAMPING * body.omega;
     }
+
+    // The torso carries the weight of both arms, as if a hand holds the
+    // puppet up by the body. The arms pull on the shoulders and the torso
+    // holds them up, so the puppet does not fall and the arms still hang.
+    torso.fy -= armWeight;
 
     if (drag) applyPointerForce(dt, now);
 
