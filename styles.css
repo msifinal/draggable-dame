@@ -1,0 +1,205 @@
+:root {
+  color-scheme: dark;
+  --grid-size: 72px;
+  --floor-h: clamp(104px, 17vh, 170px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0d1113;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  background:
+    radial-gradient(ellipse 72% 60% at 50% 42%, #232c2f 0%, #1b2225 38%, #151a1d 68%, #0d1113 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@supports (height: 1dvh) {
+  .stage {
+    height: 100dvh;
+  }
+}
+
+/* Dark room grid. */
+.grid {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(116, 148, 126, 0.12) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(116, 148, 126, 0.12) 2px, transparent 2px),
+    linear-gradient(to right, rgba(9, 13, 15, 0.4) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(9, 13, 15, 0.4) 2px, transparent 2px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: 32px 10px, 32px 10px, 38px 16px, 38px 16px;
+}
+
+/* Muted green circuit traces. */
+.circuits {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 5px rgba(70, 122, 80, 0.28));
+}
+
+/* Dark angled floor. The puppet has no ground shadow. */
+.floor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: var(--floor-h);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 48% 130% at 50% 0%, rgba(112, 145, 138, 0.22) 0%, rgba(84, 108, 106, 0.08) 42%, transparent 72%),
+    linear-gradient(180deg, #20292c 0%, #181f22 12%, #111719 42%, #0a0d0f 100%);
+  pointer-events: none;
+}
+
+.floor::before {
+  content: "";
+  position: absolute;
+  inset: -45% -28% -12%;
+  background-image:
+    repeating-linear-gradient(58deg, transparent 0 76px, rgba(127, 153, 143, 0.25) 76px 79px, transparent 79px 156px),
+    repeating-linear-gradient(-58deg, transparent 0 76px, rgba(127, 153, 143, 0.2) 76px 79px, transparent 79px 156px);
+  transform: perspective(540px) rotateX(43deg) scale(1.55);
+  transform-origin: 50% 100%;
+}
+
+.floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid rgba(131, 163, 147, 0.18);
+  background: linear-gradient(180deg, rgba(5, 8, 9, 0.24) 0%, transparent 24%, rgba(0, 0, 0, 0.22) 100%);
+}
+
+/* Soft edge darkening; sits above the room layers but below the puppet. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(ellipse 82% 78% at 50% 46%, transparent 48%, rgba(4, 7, 9, 0.5) 100%);
+  pointer-events: none;
+}
+
+/* Full-stage SVG. Each .body group is moved by game.js in stage pixels. */
+.rig {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Every shape inside the rig, not only the group, must ignore touch pans. */
+.rig * {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rig.is-dragging,
+.rig.is-dragging .body {
+  cursor: grabbing;
+}
+
+.body {
+  fill: none;
+  stroke: #0b0f11;
+  stroke-width: 5.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: visiblePainted;
+  cursor: grab;
+  touch-action: none;
+}
+
+/*
+ * Inter-part lighting. Light comes from the upper left.
+ * The first dark drop-shadow falls on parts below.
+ * The negative-offset pale drop-shadow is a soft light rim on parts below.
+ * Legs and bow are at the bottom of the stack, so they cast nothing.
+ */
+.body--hip-l,
+.body--hip-r {
+  filter:
+    drop-shadow(4px 6px 4px rgba(3, 8, 11, 0.46))
+    drop-shadow(-2px -3px 3px rgba(153, 178, 186, 0.16));
+}
+
+.body--sleeve-l,
+.body--sleeve-r {
+  filter:
+    drop-shadow(4px 6px 4px rgba(3, 8, 11, 0.42))
+    drop-shadow(-2px -3px 3px rgba(132, 190, 213, 0.2));
+}
+
+.body--torso {
+  filter:
+    drop-shadow(6px 9px 5px rgba(3, 8, 11, 0.56))
+    drop-shadow(-3px -4px 4px rgba(132, 192, 214, 0.26));
+}
+
+.body--head {
+  filter:
+    drop-shadow(5px 8px 5px rgba(3, 8, 11, 0.52))
+    drop-shadow(-3px -4px 4px rgba(248, 231, 186, 0.22));
+}
+
+.body--chest-l {
+  filter:
+    drop-shadow(4px 6px 4px rgba(3, 8, 11, 0.5))
+    drop-shadow(-2px -3px 3px rgba(128, 188, 212, 0.26));
+}
+
+.body--chest-r {
+  filter:
+    drop-shadow(5px 7px 5px rgba(3, 8, 11, 0.52))
+    drop-shadow(-3px -4px 4px rgba(132, 194, 218, 0.3));
+}
+
+.body--hand-l,
+.body--hand-r {
+  filter:
+    drop-shadow(3px 5px 3px rgba(3, 8, 11, 0.44))
+    drop-shadow(-2px -3px 3px rgba(255, 244, 208, 0.28));
+}
+

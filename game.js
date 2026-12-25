@@ -1,0 +1,706 @@
+(() => {
+  "use strict";
+
+  const stage = document.getElementById("stage");
+  const floor = stage.querySelector(".floor");
+  const rig = document.getElementById("rig");
+
+  /* ------------------------------------------------------------------ *
+   * Rig and simulation constants.
+   * Positions are kept in the SVG's original 520 x 840 design units.
+   * ------------------------------------------------------------------ */
+  const ORIGIN_X = 260;
+  const ORIGIN_Y = 420;
+  const DESIGN_W = 520;
+  const EDGE_PAD = 8;
+  const STEP = 1 / 120;
+
+  const LINEAR_DAMPING = 4.0;
+  const ANGULAR_DAMPING = 1.0;
+  const MAX_SPEED = 2200;
+  const MAX_OMEGA = 12;
+  const MAX_LINK_FORCE = 5000;
+  const MAX_POSE_FORCE = 3500;
+  const BOUND_BOUNCE = 0.15;
+  const RELEASE_KEEP = 0.55;
+
+  // The pointer pulls the grabbed part with a soft spring. The same pull is
+  // shared with the other parts at a lower strength so the whole puppet
+  // follows a drag while the links still stretch, lag and bounce.
+  const POINTER_SPRING = 800;
+  const POINTER_DAMPING = 2 * 0.9 * Math.sqrt(POINTER_SPRING);
+  const MAX_POINTER_ACCEL = 9000;
+  const DRAG_ASSIST = 0.58;
+
+  // Bow angle follows the head angle with a small elastic lag.
+  const BOW_FOLLOW_FREQ = 11;
+  const BOW_FOLLOW_ZETA = 0.45;
+
+  // Sleep thresholds keep the page quiet when nothing moves.
+  const SLEEP_MOTION = 0.12;
+  const SLEEP_DELAY = 0.2;
+
+  /* ------------------------------------------------------------------ *
+   * Parts. cx/cy is the rotation center, ext is the rotated bounds used
+   * to keep the part on screen. Mass is relative; inertia uses rg.
+   * freq and zeta describe each part's spring back to its upright angle.
+   * ------------------------------------------------------------------ */
+  const BODY_DEFS = {
+    torso:    { cx: 230,   cy: 405,   ext: [118, 78],  mass: 6.0, rg: 62, freq: 9.5,  zeta: 0.42 },
+    head:     { cx: 242,   cy: 140,   ext: [96, 93],   mass: 3.4, rg: 54, freq: 10,   zeta: 0.42 },
+    bow:      { cx: 350.5, cy: 58.8,  ext: [42, 32],   mass: 0.55, rg: 24, freq: 0,   zeta: 0.4 },
+    chestL:   { cx: 183,   cy: 294,   ext: [52, 52],   mass: 2.2, rg: 42, freq: 8.5,  zeta: 0.38 },
+    chestR:   { cx: 267,   cy: 299,   ext: [61, 61],   mass: 2.7, rg: 50, freq: 8.5,  zeta: 0.38 },
+    sleeveL:  { cx: 123,   cy: 294,   ext: [74, 76],   mass: 1.5, rg: 52, freq: 9,    zeta: 0.4 },
+    sleeveR:  { cx: 349.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 9,    zeta: 0.4 },
+    handL:    { cx: 163,   cy: 200,   ext: [31, 31],   mass: 1.0, rg: 28, freq: 10,   zeta: 0.44 },
+    handR:    { cx: 441,   cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 10,   zeta: 0.44 },
+    hipL:     { cx: 149,   cy: 489,   ext: [75, 104],  mass: 4.0, rg: 66, freq: 8.5,  zeta: 0.4 },
+    hipR:     { cx: 309,   cy: 495,   ext: [97, 110],  mass: 4.8, rg: 76, freq: 8.5,  zeta: 0.4 },
+    legL:     { cx: 128.6, cy: 670.6, ext: [58, 94],   mass: 2.4, rg: 52, freq: 9,    zeta: 0.37 },
+    legR:     { cx: 283.5, cy: 680.4, ext: [62, 95],   mass: 2.6, rg: 54, freq: 9,    zeta: 0.37 },
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Elastic links. Each link joins the centers of two parts. Its rest
+   * length is the starting distance between those centers. maxExt caps
+   * how hard the spring can pull after the link is stretched far.
+   * ------------------------------------------------------------------ */
+  const LINK_DEFS = [
+    { a: "torso", b: "head", k: 220, zeta: 0.6, maxExt: 20 },
+    { a: "torso", b: "chestL", k: 70, zeta: 0.48, maxExt: 20 },
+    { a: "torso", b: "chestR", k: 80, zeta: 0.48, maxExt: 20 },
+    { a: "torso", b: "sleeveL", k: 70, zeta: 0.5, maxExt: 34 },
+    { a: "sleeveL", b: "handL", k: 110, zeta: 0.5, maxExt: 32 },
+    { a: "torso", b: "sleeveR", k: 70, zeta: 0.5, maxExt: 34 },
+    { a: "sleeveR", b: "handR", k: 110, zeta: 0.5, maxExt: 32 },
+    { a: "torso", b: "hipL", k: 100, zeta: 0.52, maxExt: 20 },
+    { a: "torso", b: "hipR", k: 110, zeta: 0.52, maxExt: 20 },
+    { a: "hipL", b: "legL", k: 90, zeta: 0.5, maxExt: 34 },
+    { a: "hipR", b: "legR", k: 90, zeta: 0.5, maxExt: 34 },
+    { a: "head", b: "bow", k: 150, zeta: 0.55, maxExt: 16 },
+  ];
+
+  /*
+   * Soft pose tethers. Every part also has a weak zero-length spring to
+   * the point it would occupy in the upright pose carried by the torso.
+   * These springs make the silhouette recover after any pull or fast drag,
+   * while the links above add local lag and bounce between neighbors.
+   */
+  const POSE_TETHER_DEFS = [
+    { id: "head", k: 150, zeta: 0.85, maxExt: 22 },
+    { id: "bow", k: 140, zeta: 0.65, maxExt: 16 },
+    { id: "chestL", k: 90, zeta: 0.75, maxExt: 22 },
+    { id: "chestR", k: 100, zeta: 0.75, maxExt: 22 },
+    { id: "sleeveL", k: 65, zeta: 0.65, maxExt: 38 },
+    { id: "sleeveR", k: 65, zeta: 0.65, maxExt: 38 },
+    { id: "handL", k: 70, zeta: 0.65, maxExt: 38 },
+    { id: "handR", k: 70, zeta: 0.65, maxExt: 38 },
+    { id: "hipL", k: 85, zeta: 0.75, maxExt: 22 },
+    { id: "hipR", k: 90, zeta: 0.75, maxExt: 22 },
+    { id: "legL", k: 75, zeta: 0.65, maxExt: 38 },
+    { id: "legR", k: 75, zeta: 0.65, maxExt: 38 },
+  ];
+
+  const bodyEls = new Map();
+  rig.querySelectorAll(".body[data-body]").forEach((el) => {
+    bodyEls.set(el.dataset.body, el);
+  });
+
+  const bodies = [];
+  const bodyById = new Map();
+
+  for (const [id, def] of Object.entries(BODY_DEFS)) {
+    const el = bodyEls.get(id);
+    if (!el) throw new Error(`Missing rig part: ${id}`);
+
+    const mass = def.mass;
+    const inertia = mass * def.rg * def.rg;
+    const body = {
+      id,
+      el,
+      cx: def.cx,
+      cy: def.cy,
+      ext: def.ext,
+      mass,
+      inertia,
+      rg: def.rg,
+      kAng: inertia * def.freq * def.freq,
+      cAng: 2 * def.zeta * inertia * def.freq,
+      x: def.cx,
+      y: def.cy,
+      vx: 0,
+      vy: 0,
+      a: 0,
+      omega: 0,
+      fx: 0,
+      fy: 0,
+      torque: 0,
+    };
+    bodies.push(body);
+    bodyById.set(id, body);
+  }
+
+  function springDamping(k, zeta, massA, massB) {
+    const reducedMass = (massA * massB) / (massA + massB);
+    return 2 * zeta * Math.sqrt(k * reducedMass);
+  }
+
+  const links = LINK_DEFS.map((def) => {
+    const a = bodyById.get(def.a);
+    const b = bodyById.get(def.b);
+    if (!a || !b) throw new Error(`Bad link: ${def.a} -> ${def.b}`);
+
+    return {
+      a,
+      b,
+      rest: Math.hypot(b.cx - a.cx, b.cy - a.cy),
+      k: def.k,
+      c: springDamping(def.k, def.zeta, a.mass, b.mass),
+      maxExt: def.maxExt,
+      lastExt: 0,
+    };
+  });
+
+  const torso = bodyById.get("torso");
+  const bow = bodyById.get("bow");
+  const head = bodyById.get("head");
+
+  const poseLinks = POSE_TETHER_DEFS.map((def) => {
+    const body = bodyById.get(def.id);
+    if (!body) throw new Error(`Bad pose tether: ${def.id}`);
+
+    return {
+      body,
+      // Upright rest offset from the torso center. This offset does not
+      // rotate with the torso, so a torso tilt relaxes on its own spring.
+      rx: body.cx - torso.cx,
+      ry: body.cy - torso.cy,
+      k: def.k,
+      c: springDamping(def.k, def.zeta, torso.mass, body.mass),
+      maxExt: def.maxExt,
+      lastExt: 0,
+    };
+  });
+
+  /* ------------------------------------------------------------------ *
+   * View mapping: design units -> stage pixels
+   * ------------------------------------------------------------------ */
+  const view = {
+    w: 0,
+    h: 0,
+    k: 1,
+    homeX: 0,
+    homeY: 0,
+    stageLeft: 0,
+    stageTop: 0,
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  };
+
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+  let drag = null;
+  let sleeping = false;
+  let quietTime = 0;
+  let accumulator = 0;
+  let lastFrame = 0;
+  let lastTickAt = 0;
+  let lastRafAt = -Infinity;
+  let fallbackTimer = 0;
+
+  function boundExtents(body) {
+    const c = Math.cos(body.a);
+    const s = Math.sin(body.a);
+    return {
+      rx: Math.sqrt((body.ext[0] * c) ** 2 + (body.ext[1] * s) ** 2),
+      ry: Math.sqrt((body.ext[0] * s) ** 2 + (body.ext[1] * c) ** 2),
+    };
+  }
+
+  function keepInView(body, bounce) {
+    const { rx, ry } = boundExtents(body);
+
+    let minX = view.left + rx;
+    let maxX = view.right - rx;
+    if (minX > maxX) minX = maxX = (minX + maxX) / 2;
+
+    let minY = view.top + ry;
+    let maxY = view.bottom - ry;
+    if (minY > maxY) minY = maxY = (minY + maxY) / 2;
+
+    if (body.x < minX) {
+      body.x = minX;
+      if (body.vx < 0) body.vx *= -bounce;
+    } else if (body.x > maxX) {
+      body.x = maxX;
+      if (body.vx > 0) body.vx *= -bounce;
+    }
+
+    if (body.y < minY) {
+      body.y = minY;
+      if (body.vy < 0) body.vy *= -bounce;
+    } else if (body.y > maxY) {
+      body.y = maxY;
+      if (body.vy > 0) body.vy *= -bounce;
+    }
+  }
+
+  function updateView() {
+    const stageRect = stage.getBoundingClientRect();
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const floorH = floor.offsetHeight;
+    const buddyW = Math.min(w * 0.8, h * 0.46, 470);
+    const k = buddyW / DESIGN_W;
+
+    view.w = w;
+    view.h = h;
+    view.k = k;
+    view.stageLeft = stageRect.left;
+    view.stageTop = stageRect.top;
+
+    // Home keeps the starting pose on the floor line, as before.
+    view.homeX = w * 0.5;
+    view.homeY = h - floorH + floorH * 0.15 - 372 * k;
+
+    // Keep every part inside the stage, with a small edge pad in pixels.
+    view.left = ORIGIN_X + (EDGE_PAD - view.homeX) / k;
+    view.right = ORIGIN_X + (w - EDGE_PAD - view.homeX) / k;
+    view.top = ORIGIN_Y + (EDGE_PAD - view.homeY) / k;
+    view.bottom = ORIGIN_Y + (h - EDGE_PAD - view.homeY) / k;
+
+    for (const body of bodies) keepInView(body, 0);
+    wake();
+    resetClock();
+    render();
+  }
+
+  function render() {
+    const { k, homeX, homeY } = view;
+    const kText = k.toFixed(5);
+
+    for (const body of bodies) {
+      const sx = homeX + (body.x - ORIGIN_X) * k;
+      const sy = homeY + (body.y - ORIGIN_Y) * k;
+      const deg = (body.a * 180) / Math.PI;
+      body.el.setAttribute(
+        "transform",
+        `translate(${sx.toFixed(2)} ${sy.toFixed(2)}) rotate(${deg.toFixed(2)}) scale(${kText}) translate(${-body.cx} ${-body.cy})`
+      );
+    }
+  }
+
+  function toDesign(clientX, clientY) {
+    return {
+      x: ORIGIN_X + (clientX - view.stageLeft - view.homeX) / view.k,
+      y: ORIGIN_Y + (clientY - view.stageTop - view.homeY) / view.k,
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Forces
+   * ------------------------------------------------------------------ */
+  function applyLink(link) {
+    const { a, b } = link;
+
+    let dx = b.x - a.x;
+    let dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1e-6;
+    const nx = dx / dist;
+    const ny = dy / dist;
+    const extension = dist - link.rest;
+    link.lastExt = extension;
+
+    const relativeSpeed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    const clampedExtension = clamp(extension, -link.maxExt, link.maxExt);
+    let pull = link.k * clampedExtension + link.c * relativeSpeed;
+    pull = clamp(pull, -MAX_LINK_FORCE, MAX_LINK_FORCE);
+
+    // Positive pull drags a toward b and b toward a.
+    const fx = pull * nx;
+    const fy = pull * ny;
+
+    a.fx += fx;
+    a.fy += fy;
+    b.fx -= fx;
+    b.fy -= fy;
+  }
+
+  function applyPoseTether(tether) {
+    const body = tether.body;
+    const targetX = torso.x + tether.rx;
+    const targetY = torso.y + tether.ry;
+
+    const dx = body.x - targetX;
+    const dy = body.y - targetY;
+    const dist = Math.hypot(dx, dy) || 1e-6;
+    const nx = dx / dist;
+    const ny = dy / dist;
+    tether.lastExt = dist;
+
+    const relativeSpeed = (body.vx - torso.vx) * nx + (body.vy - torso.vy) * ny;
+
+    let pull = tether.k * clamp(dist, 0, tether.maxExt) + tether.c * relativeSpeed;
+    pull = clamp(pull, -MAX_POSE_FORCE, MAX_POSE_FORCE);
+
+    // Pull the part toward its target point, and pull the torso the other way.
+    const fx = pull * nx;
+    const fy = pull * ny;
+
+    body.fx -= fx;
+    body.fy -= fy;
+    torso.fx += fx;
+    torso.fy += fy;
+  }
+
+  function applyPointerForce(dt, now) {
+    const grabbed = drag.body;
+
+    // Decay the estimated pointer velocity when the pointer stops moving.
+    if (now - drag.lastMoveAt > 25) {
+      const decay = Math.exp(-dt / 0.045);
+      drag.vx *= decay;
+      drag.vy *= decay;
+    }
+
+    const cosA = Math.cos(grabbed.a);
+    const sinA = Math.sin(grabbed.a);
+    const rx = drag.lx * cosA - drag.ly * sinA;
+    const ry = drag.lx * sinA + drag.ly * cosA;
+
+    const anchorX = grabbed.x + rx;
+    const anchorY = grabbed.y + ry;
+    const anchorVx = grabbed.vx - grabbed.omega * ry;
+    const anchorVy = grabbed.vy + grabbed.omega * rx;
+
+    let ax = POINTER_SPRING * (drag.tx - anchorX) + POINTER_DAMPING * (drag.vx - anchorVx);
+    let ay = POINTER_SPRING * (drag.ty - anchorY) + POINTER_DAMPING * (drag.vy - anchorVy);
+
+    const magnitude = Math.hypot(ax, ay);
+    if (magnitude > MAX_POINTER_ACCEL) {
+      const scale = MAX_POINTER_ACCEL / magnitude;
+      ax *= scale;
+      ay *= scale;
+    }
+
+    // The grabbed part gets the full pull, at the grabbed point so an
+    // off-center grab can turn it. The other parts share the pull at a
+    // lower rate so the whole puppet travels with the pointer.
+    const fx = ax * grabbed.mass;
+    const fy = ay * grabbed.mass;
+    grabbed.fx += fx;
+    grabbed.fy += fy;
+    grabbed.torque += rx * fy - ry * fx;
+
+    for (const body of bodies) {
+      if (body === grabbed) continue;
+      body.fx += ax * DRAG_ASSIST * body.mass;
+      body.fy += ay * DRAG_ASSIST * body.mass;
+    }
+  }
+
+  function stepPhysics(dt, now) {
+    for (const body of bodies) {
+      body.fx = 0;
+      body.fy = 0;
+      body.torque = 0;
+    }
+
+    for (const link of links) applyLink(link);
+    for (const tether of poseLinks) applyPoseTether(tether);
+
+    for (const body of bodies) {
+      // Spring the part back toward its upright starting angle.
+      if (body.kAng > 0) {
+        body.torque -= body.kAng * body.a + body.cAng * body.omega;
+      }
+
+      // Light global damping lets the whole puppet drift to a stop.
+      body.fx -= body.mass * LINEAR_DAMPING * body.vx;
+      body.fy -= body.mass * LINEAR_DAMPING * body.vy;
+      body.torque -= body.inertia * ANGULAR_DAMPING * body.omega;
+    }
+
+    // Keep the bow aligned to the head with its own bounce.
+    {
+      const kB = bow.inertia * BOW_FOLLOW_FREQ * BOW_FOLLOW_FREQ;
+      const cB = 2 * BOW_FOLLOW_ZETA * bow.inertia * BOW_FOLLOW_FREQ;
+      const bowTorque = kB * (bow.a - head.a) + cB * (bow.omega - head.omega);
+      bow.torque -= bowTorque;
+      head.torque += bowTorque;
+    }
+
+    if (drag) applyPointerForce(dt, now);
+
+    for (const body of bodies) {
+      body.vx += (body.fx / body.mass) * dt;
+      body.vy += (body.fy / body.mass) * dt;
+      body.omega += (body.torque / body.inertia) * dt;
+
+      const speed = Math.hypot(body.vx, body.vy);
+      if (speed > MAX_SPEED) {
+        const scale = MAX_SPEED / speed;
+        body.vx *= scale;
+        body.vy *= scale;
+      }
+      body.omega = clamp(body.omega, -MAX_OMEGA, MAX_OMEGA);
+
+      body.x += body.vx * dt;
+      body.y += body.vy * dt;
+      body.a += body.omega * dt;
+
+      keepInView(body, BOUND_BOUNCE);
+    }
+  }
+
+  function motionAmount() {
+    let motion = 0;
+    for (const body of bodies) {
+      motion += Math.abs(body.vx) + Math.abs(body.vy);
+      motion += Math.abs(body.omega) * body.rg * 0.6;
+    }
+    motion /= bodies.length;
+    for (const link of links) motion += Math.abs(link.lastExt) * 0.08;
+    for (const tether of poseLinks) motion += Math.abs(tether.lastExt) * 0.08;
+    return motion;
+  }
+
+  function wake() {
+    sleeping = false;
+    quietTime = 0;
+  }
+
+  // Start a fresh time window. Only call this when the page or the layout
+  // changes, never on pointer moves: real browsers deliver pointer moves
+  // right before a frame, and high-rate touch screens send many moves per
+  // frame. Resetting the timer on each move would starve the physics step.
+  function resetClock() {
+    const now = performance.now();
+    lastFrame = now;
+    lastTickAt = now;
+    accumulator = 0;
+  }
+
+  // A 60 Hz timer backs up requestAnimationFrame. It does nothing while
+  // frames are running, and keeps the simulation alive in panes that pause
+  // frames (for example a hidden or covered preview).
+  function kickFallback() {
+    if (fallbackTimer) return;
+    fallbackTimer = window.setInterval(() => {
+      if (sleeping && !drag) {
+        window.clearInterval(fallbackTimer);
+        fallbackTimer = 0;
+        return;
+      }
+      const now = performance.now();
+      if (now - lastTickAt > 24) tick(now);
+    }, 16);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Pointer drag: press any part, pull it, and let the links react.
+   * ------------------------------------------------------------------ */
+  function onPointerDown(event) {
+    if (drag) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    const partEl = event.target.closest ? event.target.closest("[data-body]") : null;
+    if (!partEl) return;
+
+    const body = bodyById.get(partEl.dataset.body);
+    if (!body) return;
+
+    event.preventDefault();
+
+    try {
+      rig.setPointerCapture(event.pointerId);
+    } catch {
+      // Synthetic pointer events cannot be captured; dragging still works.
+    }
+
+    const point = toDesign(event.clientX, event.clientY);
+    const cosA = Math.cos(body.a);
+    const sinA = Math.sin(body.a);
+    const dx = point.x - body.x;
+    const dy = point.y - body.y;
+
+    drag = {
+      pointerId: event.pointerId,
+      body,
+      // Offset from the body center to the grabbed point, in body space.
+      lx: dx * cosA + dy * sinA,
+      ly: -dx * sinA + dy * cosA,
+      tx: point.x,
+      ty: point.y,
+      vx: 0,
+      vy: 0,
+      lastX: point.x,
+      lastY: point.y,
+      lastTime: performance.now(),
+      lastMoveAt: performance.now(),
+    };
+
+    rig.classList.add("is-dragging");
+    stage.classList.add("is-dragging");
+    wake();
+    tick(performance.now());
+    kickFallback();
+  }
+
+  function onPointerMove(event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
+    const point = toDesign(event.clientX, event.clientY);
+    const now = performance.now();
+    const dt = clamp((now - drag.lastTime) / 1000, 0.004, 0.08);
+
+    const instantVx = clamp((point.x - drag.lastX) / dt, -3500, 3500);
+    const instantVy = clamp((point.y - drag.lastY) / dt, -3500, 3500);
+
+    // Smooth the pointer velocity estimate so link damping does not chatter.
+    drag.vx += (instantVx - drag.vx) * 0.55;
+    drag.vy += (instantVy - drag.vy) * 0.55;
+
+    drag.tx = point.x;
+    drag.ty = point.y;
+    drag.lastX = point.x;
+    drag.lastY = point.y;
+    drag.lastTime = now;
+    drag.lastMoveAt = now;
+
+    // Step and draw here as well as in the frame loop. This keeps a drag
+    // working when frames are paused or slowed down.
+    tick(now);
+    kickFallback();
+  }
+
+  function endDrag(event) {
+    if (!drag) return;
+    if (event && event.pointerId !== undefined && event.pointerId !== drag.pointerId) return;
+
+    const pointerId = drag.pointerId;
+    drag = null;
+
+    // A soft catch on release: keep some momentum for a small glide, but
+    // do not let a fast flick throw the puppet across the room.
+    for (const body of bodies) {
+      body.vx *= RELEASE_KEEP;
+      body.vy *= RELEASE_KEEP;
+      body.omega *= RELEASE_KEEP + 0.15;
+    }
+
+    try {
+      if (rig.hasPointerCapture(pointerId)) rig.releasePointerCapture(pointerId);
+    } catch {
+      // No capture to release.
+    }
+
+    rig.classList.remove("is-dragging");
+    stage.classList.remove("is-dragging");
+    wake();
+
+    const now = performance.now();
+    if (now - lastRafAt > 250) {
+      // Frames are paused (hidden tab or covered preview). Finish the
+      // spring settle now so the puppet is not left frozen mid-stretch.
+      settleWithoutFrames(now);
+    } else {
+      tick(now);
+      kickFallback();
+    }
+  }
+
+  function settleWithoutFrames(now) {
+    const maxSteps = Math.ceil(5 / STEP);
+    for (let i = 0; i < maxSteps; i++) {
+      stepPhysics(STEP, now);
+      if (motionAmount() < SLEEP_MOTION) break;
+    }
+    for (const body of bodies) {
+      body.vx = 0;
+      body.vy = 0;
+      body.omega = 0;
+    }
+    accumulator = 0;
+    quietTime = 0;
+    sleeping = true;
+    render();
+  }
+
+  // Advance the simulation to "now" and draw the result. Called by the
+  // frame loop, by pointer moves, and by the fallback timer.
+  function tick(now) {
+    if (!(now > lastFrame)) return;
+    let dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    lastTickAt = now;
+    if (dt > 0.05) dt = 0.05;
+
+    if (drag) {
+      sleeping = false;
+      quietTime = 0;
+    }
+    if (sleeping) return;
+
+    accumulator += dt;
+    let steps = 0;
+    while (accumulator >= STEP && steps < 8) {
+      stepPhysics(STEP, now);
+      accumulator -= STEP;
+      steps++;
+    }
+    if (steps === 8) accumulator = 0;
+
+    render();
+
+    if (!drag) {
+      if (motionAmount() < SLEEP_MOTION) {
+        quietTime += dt;
+        if (quietTime > SLEEP_DELAY) {
+          for (const body of bodies) {
+            body.vx = 0;
+            body.vy = 0;
+            body.omega = 0;
+          }
+          sleeping = true;
+        }
+      } else {
+        quietTime = 0;
+      }
+    }
+  }
+
+  function frame() {
+    requestAnimationFrame(frame);
+    const now = performance.now();
+    lastRafAt = now;
+    tick(now);
+  }
+
+  rig.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  rig.addEventListener("lostpointercapture", endDrag);
+  rig.addEventListener("dragstart", (event) => event.preventDefault());
+  rig.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(updateView).observe(stage);
+  } else {
+    window.addEventListener("resize", updateView);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      resetClock();
+      if (!sleeping) kickFallback();
+    }
+  });
+
+  updateView();
+  requestAnimationFrame(frame);
+})();

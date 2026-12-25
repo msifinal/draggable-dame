@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151b1e">
+  <title>Draggable Dame</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="grid" aria-hidden="true"></div>
+
+    <svg class="circuits" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#3f6d4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <g opacity=".44" transform="translate(10 0)">
+          <path d="M 110 104 H 166 Q 178 104 178 116 V 150 Q 178 162 190 162 H 248"/>
+          <path d="M 144 104 V 64 Q 144 52 156 52 H 218"/>
+          <path d="M 178 132 H 100 Q 88 132 88 144 V 214 Q 88 226 76 226 H 16"/>
+          <circle cx="110" cy="104" r="10" fill="#182024"/>
+          <circle cx="248" cy="162" r="10" fill="#182024"/>
+          <circle cx="218" cy="52" r="10" fill="#182024"/>
+          <circle cx="16" cy="226" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".38">
+          <path d="M 382 122 V 84 Q 382 72 394 72 H 438 Q 450 72 450 60 V 26"/>
+          <path d="M 416 72 V 112 Q 416 124 428 124 H 470"/>
+          <path d="M 450 44 H 512 Q 524 44 524 56 V 78 H 562"/>
+          <circle cx="382" cy="122" r="10" fill="#182024"/>
+          <circle cx="470" cy="124" r="10" fill="#182024"/>
+          <circle cx="562" cy="78" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".4" transform="translate(640 0)">
+          <path d="M 70 6 V 42 Q 70 54 82 54 H 122 Q 134 54 134 66 V 116"/>
+          <path d="M 134 30 H 82 Q 70 30 70 18 V 6"/>
+          <path d="M 102 54 V 94 Q 102 106 114 106 H 166"/>
+          <circle cx="134" cy="116" r="10" fill="#182024"/>
+          <circle cx="166" cy="106" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".38" transform="translate(1080 0)">
+          <path d="M 36 6 V 38 Q 36 50 48 50 H 92 V 18 H 128"/>
+          <path d="M 68 50 V 84 Q 68 96 80 96 H 112"/>
+          <circle cx="128" cy="18" r="10" fill="#182024"/>
+          <circle cx="112" cy="96" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".34">
+          <path d="M 1440 254 H 1380 Q 1368 254 1368 266 V 306 Q 1368 318 1356 318 H 1296"/>
+          <path d="M 1368 280 H 1420"/>
+          <circle cx="1296" cy="318" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".42">
+          <path d="M 0 338 H 54 Q 66 338 66 350 V 402 Q 66 414 78 414 H 120"/>
+          <path d="M 66 372 H 28 Q 16 372 16 384 V 444"/>
+          <path d="M 104 414 V 454 Q 104 466 92 466 H 40 Q 28 466 28 478 V 520"/>
+          <circle cx="120" cy="414" r="10" fill="#182024"/>
+          <circle cx="16" cy="444" r="10" fill="#182024"/>
+          <circle cx="28" cy="520" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".35">
+          <path d="M 0 604 H 56 Q 68 604 68 616 V 654"/>
+          <circle cx="68" cy="654" r="10" fill="#182024"/>
+        </g>
+
+        <g opacity=".32">
+          <path d="M 1440 548 H 1392 Q 1380 548 1380 560 V 604 Q 1380 616 1368 616 H 1326"/>
+          <circle cx="1326" cy="616" r="10" fill="#182024"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="floor" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Each .body group is one rigid part. game.js moves them with spring physics. -->
+    <svg class="rig" id="rig" role="img" aria-label="Draggable Dame, an elastic cartoon puppet made of geometric parts. Drag any part to pull her around.">
+      <defs>
+        <radialGradient id="blueBody" cx="34%" cy="18%" r="90%">
+          <stop offset="0" stop-color="#7ab6cf"/>
+          <stop offset=".2" stop-color="#5a9bb6"/>
+          <stop offset=".45" stop-color="#4a8ca8"/>
+          <stop offset=".74" stop-color="#3b7891"/>
+          <stop offset="1" stop-color="#28546a"/>
+        </radialGradient>
+
+        <radialGradient id="blueChest" cx="34%" cy="20%" r="88%">
+          <stop offset="0" stop-color="#7eb9d1"/>
+          <stop offset=".22" stop-color="#5e9db8"/>
+          <stop offset=".48" stop-color="#4a8eab"/>
+          <stop offset=".76" stop-color="#3a7790"/>
+          <stop offset="1" stop-color="#2a576c"/>
+        </radialGradient>
+
+        <linearGradient id="blueCollar" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#589ab4"/>
+          <stop offset="1" stop-color="#2a586c"/>
+        </linearGradient>
+
+        <linearGradient id="sleeveL" x1="170" y1="225" x2="55" y2="350" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#5fa0ba"/>
+          <stop offset=".52" stop-color="#3e7e99"/>
+          <stop offset="1" stop-color="#2b586b"/>
+        </linearGradient>
+
+        <linearGradient id="sleeveR" x1="318" y1="228" x2="424" y2="358" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#5fa0ba"/>
+          <stop offset=".52" stop-color="#3b7b95"/>
+          <stop offset="1" stop-color="#295266"/>
+        </linearGradient>
+
+        <radialGradient id="skin" cx="34%" cy="24%" r="88%">
+          <stop offset="0" stop-color="#fffee6"/>
+          <stop offset=".55" stop-color="#fbf6d7"/>
+          <stop offset="1" stop-color="#dcd5af"/>
+        </radialGradient>
+
+        <linearGradient id="hair" x1="180" y1="62" x2="308" y2="220" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#7e3d32"/>
+          <stop offset=".46" stop-color="#632b24"/>
+          <stop offset="1" stop-color="#491d18"/>
+        </linearGradient>
+
+        <radialGradient id="bowFill" cx="32%" cy="24%" r="90%">
+          <stop offset="0" stop-color="#8c4537"/>
+          <stop offset=".55" stop-color="#6d3028"/>
+          <stop offset="1" stop-color="#4e201a"/>
+        </radialGradient>
+
+        <radialGradient id="hipLeft" cx="68%" cy="23%" r="86%">
+          <stop offset="0" stop-color="#5d5e60"/>
+          <stop offset=".34" stop-color="#48494b"/>
+          <stop offset=".7" stop-color="#353637"/>
+          <stop offset="1" stop-color="#272829"/>
+        </radialGradient>
+
+        <radialGradient id="hipRight" cx="44%" cy="19%" r="90%">
+          <stop offset="0" stop-color="#5e5f61"/>
+          <stop offset=".34" stop-color="#47484a"/>
+          <stop offset=".7" stop-color="#343536"/>
+          <stop offset="1" stop-color="#262728"/>
+        </radialGradient>
+
+        <radialGradient id="legFill" cx="56%" cy="14%" r="96%">
+          <stop offset="0" stop-color="#565759"/>
+          <stop offset=".34" stop-color="#434446"/>
+          <stop offset=".72" stop-color="#323334"/>
+          <stop offset="1" stop-color="#272829"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Lowest layer: bow and legs cast no shadow on anything behind them. -->
+      <g class="body body--bow" data-body="bow">
+        <path d="M 318 82 Q 320 59 326 40 Q 329 31 338 32 Q 347 33 354 39 L 321 84 Z" fill="url(#bowFill)"/>
+        <path d="M 322 84 L 355 40 Q 365 32 376 39 Q 387 47 389 61 Q 391 68 383 70 L 321 86 Z" fill="url(#bowFill)"/>
+      </g>
+
+      <g class="body body--leg-l" data-body="legL">
+        <path d="M 97 594 L 188 602 Q 197 603 194 614 L 145 752 Q 141 766 125 765 L 102 764 Q 87 763 87 748 L 88 604 Q 88 592 97 594 Z" fill="url(#legFill)"/>
+      </g>
+      <g class="body body--leg-r" data-body="legR">
+        <path d="M 238 612 Q 235 600 247 602 L 340 616 Q 353 618 349 630 L 302 758 Q 297 774 281 772 L 258 769 Q 243 767 242 751 Z" fill="url(#legFill)"/>
+      </g>
+
+      <g class="body body--hip-l" data-body="hipL">
+        <ellipse cx="149" cy="489" rx="72" ry="101" fill="url(#hipLeft)"/>
+      </g>
+      <g class="body body--hip-r" data-body="hipR">
+        <ellipse cx="309" cy="495" rx="94" ry="107" fill="url(#hipRight)"/>
+      </g>
+
+      <g class="body body--sleeve-l" data-body="sleeveL">
+        <path d="M 152 218 L 176 244 L 186 288 L 113 351 Q 104 358 93 355 L 68 348 Q 52 343 52 328 Q 52 320 58 313 L 137 232 Z" fill="url(#sleeveL)"/>
+      </g>
+      <g class="body body--sleeve-r" data-body="sleeveR">
+        <path d="M 282 218 L 321 230 L 433 348 L 410 365 L 302 284 L 280 234 Z" fill="url(#sleeveR)"/>
+      </g>
+
+      <!-- Torso and its small collar move as one part. -->
+      <g class="body body--torso" data-body="torso">
+        <ellipse cx="230" cy="405" rx="116" ry="74" fill="url(#blueBody)"/>
+        <path d="M 219 213 L 272 217 Q 278 218 280 225 L 285 247 L 206 251 L 210 220 Q 211 214 219 213 Z" fill="url(#blueCollar)"/>
+      </g>
+
+      <g class="body body--head" data-body="head">
+        <path d="M 242 54 C 282 52 315 69 327 101 C 336 123 333 151 321 177 C 313 194 301 208 286 218 L 269 205 L 209 206 C 196 206 186 210 178 228 C 166 210 156 190 153 166 C 148 138 153 108 168 85 C 183 65 210 55 242 54 Z" fill="url(#hair)"/>
+        <path d="M 184 87 C 199 70 222 62 250 60" fill="none" stroke="#9b5141" stroke-width="5" opacity=".45"/>
+
+        <path d="M 188 99 C 208 95 247 101 276 116 C 291 124 300 135 298 148 L 283 184 C 278 197 269 204 256 204 L 209 199 C 192 196 181 182 180 164 L 180 116 C 180 106 183 100 188 99 Z" fill="url(#skin)"/>
+
+        <g class="face" fill="none" stroke-width="4.4">
+          <path d="M 190 115 C 190 110 196 107 204 107 L 221 106"/>
+          <path d="M 190 114 C 186 126 187 140 193 150 C 199 158 212 160 221 154 L 225 148"/>
+          <path d="M 225 154 L 227 145"/>
+
+          <path d="M 232 109 C 238 101 249 98 258 100 C 268 103 274 112 275 125"/>
+          <path d="M 226 151 C 231 159 239 165 250 166 C 262 167 270 160 273 149 C 274 142 275 135 275 128"/>
+          <path d="M 275 126 L 280 131"/>
+
+          <ellipse cx="211" cy="185" rx="7.5" ry="13" transform="rotate(32 211 185)" fill="#fbf6d7" stroke-width="4.2"/>
+          <path d="M 214 178 Q 217 185 211 192" stroke-width="3.4"/>
+        </g>
+      </g>
+
+      <g class="body body--chest-l" data-body="chestL">
+        <circle cx="183" cy="294" r="50" fill="url(#blueChest)"/>
+      </g>
+      <g class="body body--chest-r" data-body="chestR">
+        <circle cx="267" cy="299" r="59" fill="url(#blueChest)"/>
+      </g>
+
+      <g class="body body--hand-l" data-body="handL">
+        <circle cx="163" cy="200" r="28" fill="url(#skin)"/>
+      </g>
+      <g class="body body--hand-r" data-body="handR">
+        <circle cx="441" cy="389" r="29" fill="url(#skin)"/>
+      </g>
+    </svg>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
