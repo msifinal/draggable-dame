@@ -13,28 +13,26 @@
   const ORIGIN_Y = 420;
   const DESIGN_W = 520;
   const EDGE_PAD = 8;
-  const STEP = 1 / 120;
+  const STEP = 1 / 240;
 
   const LINEAR_DAMPING = 4.0;
-  const ANGULAR_DAMPING = 1.0;
-  const MAX_SPEED = 2200;
-  const MAX_OMEGA = 12;
-  const MAX_LINK_FORCE = 5000;
-  const MAX_POSE_FORCE = 3500;
+  const ANGULAR_DAMPING = 1.6;
+  const MAX_SPEED = 2600;
+  const MAX_OMEGA = 14;
+  const MAX_JOINT_FORCE = 15000;
   const BOUND_BOUNCE = 0.15;
   const RELEASE_KEEP = 0.55;
 
-  // The pointer pulls the grabbed part with a soft spring. The same pull is
-  // shared with the other parts at a lower strength so the whole puppet
-  // follows a drag while the links still stretch, lag and bounce.
-  const POINTER_SPRING = 800;
-  const POINTER_DAMPING = 2 * 0.9 * Math.sqrt(POINTER_SPRING);
-  const MAX_POINTER_ACCEL = 9000;
-  const DRAG_ASSIST = 0.58;
-
-  // Bow angle follows the head angle with a small elastic lag.
-  const BOW_FOLLOW_FREQ = 11;
-  const BOW_FOLLOW_ZETA = 0.45;
+  // The pointer pulls the grabbed part with a soft spring. The torso also
+  // gets a weaker pull so the whole body follows a drag. Limbs still move
+  // through their joints, stretch, swing and catch up on their own.
+  const POINTER_SPRING = 1400;
+  const POINTER_DAMPING = 2 * 0.85 * Math.sqrt(POINTER_SPRING);
+  const MAX_POINTER_ACCEL = 7000;
+  const DRAG_ASSIST = 0.85;
+  // Extra stiffness on the joints next to the grabbed part, so the closest
+  // parts of the skeleton follow the drag first and fastest.
+  const FOLLOW_BOOST = 1.8;
 
   // Sleep thresholds keep the page quiet when nothing moves.
   const SLEEP_MOTION = 0.12;
@@ -46,60 +44,47 @@
    * freq and zeta describe each part's spring back to its upright angle.
    * ------------------------------------------------------------------ */
   const BODY_DEFS = {
-    torso:    { cx: 230,   cy: 405,   ext: [118, 78],  mass: 6.0, rg: 62, freq: 9.5,  zeta: 0.42 },
-    head:     { cx: 242,   cy: 140,   ext: [96, 93],   mass: 3.4, rg: 54, freq: 10,   zeta: 0.42 },
-    bow:      { cx: 350.5, cy: 58.8,  ext: [42, 32],   mass: 0.55, rg: 24, freq: 0,   zeta: 0.4 },
-    chestL:   { cx: 183,   cy: 294,   ext: [52, 52],   mass: 2.2, rg: 42, freq: 8.5,  zeta: 0.38 },
-    chestR:   { cx: 267,   cy: 299,   ext: [61, 61],   mass: 2.7, rg: 50, freq: 8.5,  zeta: 0.38 },
-    sleeveL:  { cx: 123,   cy: 294,   ext: [74, 76],   mass: 1.5, rg: 52, freq: 9,    zeta: 0.4 },
-    sleeveR:  { cx: 349.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 9,    zeta: 0.4 },
-    handL:    { cx: 163,   cy: 200,   ext: [31, 31],   mass: 1.0, rg: 28, freq: 10,   zeta: 0.44 },
-    handR:    { cx: 441,   cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 10,   zeta: 0.44 },
-    hipL:     { cx: 149,   cy: 489,   ext: [75, 104],  mass: 4.0, rg: 66, freq: 8.5,  zeta: 0.4 },
-    hipR:     { cx: 309,   cy: 495,   ext: [97, 110],  mass: 4.8, rg: 76, freq: 8.5,  zeta: 0.4 },
-    legL:     { cx: 128.6, cy: 670.6, ext: [58, 94],   mass: 2.4, rg: 52, freq: 9,    zeta: 0.37 },
-    legR:     { cx: 283.5, cy: 680.4, ext: [62, 95],   mass: 2.6, rg: 54, freq: 9,    zeta: 0.37 },
+    torso:    { cx: 230,   cy: 405,   ext: [118, 78],  mass: 6.0, rg: 62, freq: 55,   zeta: 0.8 },
+    head:     { cx: 242,   cy: 140,   ext: [96, 93],   mass: 3.4, rg: 54, freq: 0,    zeta: 0 },
+    bow:      { cx: 350.5, cy: 58.8,  ext: [42, 32],   mass: 0.55, rg: 24, freq: 0,   zeta: 0 },
+    chestL:   { cx: 183,   cy: 294,   ext: [52, 52],   mass: 2.2, rg: 42, freq: 0,    zeta: 0 },
+    chestR:   { cx: 267,   cy: 299,   ext: [61, 61],   mass: 2.7, rg: 50, freq: 0,    zeta: 0 },
+    sleeveL:  { cx: 123,   cy: 294,   ext: [74, 76],   mass: 1.5, rg: 52, freq: 0,    zeta: 0 },
+    sleeveR:  { cx: 349.5, cy: 290.5, ext: [88, 80],   mass: 1.5, rg: 58, freq: 0,    zeta: 0 },
+    handL:    { cx: 163,   cy: 200,   ext: [31, 31],   mass: 1.0, rg: 28, freq: 0,    zeta: 0 },
+    handR:    { cx: 441,   cy: 389,   ext: [32, 32],   mass: 1.0, rg: 29, freq: 0,    zeta: 0 },
+    hipL:     { cx: 149,   cy: 489,   ext: [75, 104],  mass: 4.0, rg: 66, freq: 0,    zeta: 0 },
+    hipR:     { cx: 309,   cy: 495,   ext: [97, 110],  mass: 4.8, rg: 76, freq: 0,    zeta: 0 },
+    legL:     { cx: 128.6, cy: 670.6, ext: [58, 94],   mass: 2.4, rg: 52, freq: 0,    zeta: 0 },
+    legR:     { cx: 283.5, cy: 680.4, ext: [62, 95],   mass: 2.6, rg: 54, freq: 0,    zeta: 0 },
   };
 
   /* ------------------------------------------------------------------ *
-   * Elastic links. Each link joins the centers of two parts. Its rest
-   * length is the starting distance between those centers. maxExt caps
-   * how hard the spring can pull after the link is stretched far.
+   * Stretchy skeleton. Each joint joins a parent part and a child part at
+   * a pivot point in design units (measured in the upright rest pose).
+   *
+   * - The pivot spring lets the two pivot points pull apart and stretch,
+   *   then pulls them back together. maxExt is the soft stretch limit.
+   * - The angle spring makes the child turn with the parent and return
+   *   to its rest angle. freq and azeta tune that joint's springiness.
+   *
+   * The chain is: torso -> head -> bow, torso -> chests, torso -> sleeves
+   * -> hands, and torso -> hips -> legs. Drag a limb and the force goes
+   * up the chain, so the body follows the same way an arm or leg pulls.
    * ------------------------------------------------------------------ */
-  const LINK_DEFS = [
-    { a: "torso", b: "head", k: 220, zeta: 0.6, maxExt: 20 },
-    { a: "torso", b: "chestL", k: 70, zeta: 0.48, maxExt: 20 },
-    { a: "torso", b: "chestR", k: 80, zeta: 0.48, maxExt: 20 },
-    { a: "torso", b: "sleeveL", k: 70, zeta: 0.5, maxExt: 34 },
-    { a: "sleeveL", b: "handL", k: 110, zeta: 0.5, maxExt: 32 },
-    { a: "torso", b: "sleeveR", k: 70, zeta: 0.5, maxExt: 34 },
-    { a: "sleeveR", b: "handR", k: 110, zeta: 0.5, maxExt: 32 },
-    { a: "torso", b: "hipL", k: 100, zeta: 0.52, maxExt: 20 },
-    { a: "torso", b: "hipR", k: 110, zeta: 0.52, maxExt: 20 },
-    { a: "hipL", b: "legL", k: 90, zeta: 0.5, maxExt: 34 },
-    { a: "hipR", b: "legR", k: 90, zeta: 0.5, maxExt: 34 },
-    { a: "head", b: "bow", k: 150, zeta: 0.55, maxExt: 16 },
-  ];
-
-  /*
-   * Soft pose tethers. Every part also has a weak zero-length spring to
-   * the point it would occupy in the upright pose carried by the torso.
-   * These springs make the silhouette recover after any pull or fast drag,
-   * while the links above add local lag and bounce between neighbors.
-   */
-  const POSE_TETHER_DEFS = [
-    { id: "head", k: 150, zeta: 0.85, maxExt: 22 },
-    { id: "bow", k: 140, zeta: 0.65, maxExt: 16 },
-    { id: "chestL", k: 90, zeta: 0.75, maxExt: 22 },
-    { id: "chestR", k: 100, zeta: 0.75, maxExt: 22 },
-    { id: "sleeveL", k: 65, zeta: 0.65, maxExt: 38 },
-    { id: "sleeveR", k: 65, zeta: 0.65, maxExt: 38 },
-    { id: "handL", k: 70, zeta: 0.65, maxExt: 38 },
-    { id: "handR", k: 70, zeta: 0.65, maxExt: 38 },
-    { id: "hipL", k: 85, zeta: 0.75, maxExt: 22 },
-    { id: "hipR", k: 90, zeta: 0.75, maxExt: 22 },
-    { id: "legL", k: 75, zeta: 0.65, maxExt: 38 },
-    { id: "legR", k: 75, zeta: 0.65, maxExt: 38 },
+  const JOINT_DEFS = [
+    { id: "neck", parent: "torso", child: "head", pivot: [244, 224], k: 1100, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
+    { id: "bow", parent: "head", child: "bow", pivot: [326, 78], k: 850, zeta: 0.52, maxExt: 16, freq: 22, azeta: 0.5 },
+    { id: "chestL", parent: "torso", child: "chestL", pivot: [183, 294], k: 1000, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
+    { id: "chestR", parent: "torso", child: "chestR", pivot: [267, 299], k: 1020, zeta: 0.55, maxExt: 15, freq: 20, azeta: 0.55 },
+    { id: "shoulderL", parent: "torso", child: "sleeveL", pivot: [160, 258], k: 520, zeta: 0.52, maxExt: 30, freq: 18, azeta: 0.55 },
+    { id: "wristL", parent: "sleeveL", child: "handL", pivot: [162, 225], k: 460, zeta: 0.5, maxExt: 26, freq: 20, azeta: 0.52 },
+    { id: "shoulderR", parent: "torso", child: "sleeveR", pivot: [292, 240], k: 520, zeta: 0.52, maxExt: 30, freq: 18, azeta: 0.55 },
+    { id: "wristR", parent: "sleeveR", child: "handR", pivot: [423, 361], k: 460, zeta: 0.5, maxExt: 26, freq: 20, azeta: 0.52 },
+    { id: "hipL", parent: "torso", child: "hipL", pivot: [149, 489], k: 1000, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
+    { id: "hipR", parent: "torso", child: "hipR", pivot: [309, 495], k: 1000, zeta: 0.55, maxExt: 14, freq: 20, azeta: 0.55 },
+    { id: "legHipL", parent: "hipL", child: "legL", pivot: [138, 603], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
+    { id: "legHipR", parent: "hipR", child: "legR", pivot: [295, 612], k: 520, zeta: 0.5, maxExt: 30, freq: 18, azeta: 0.55 },
   ];
 
   const bodyEls = new Map();
@@ -146,42 +131,39 @@
     return 2 * zeta * Math.sqrt(k * reducedMass);
   }
 
-  const links = LINK_DEFS.map((def) => {
-    const a = bodyById.get(def.a);
-    const b = bodyById.get(def.b);
-    if (!a || !b) throw new Error(`Bad link: ${def.a} -> ${def.b}`);
+  const joints = JOINT_DEFS.map((def) => {
+    const parent = bodyById.get(def.parent);
+    const child = bodyById.get(def.child);
+    if (!parent || !child) throw new Error(`Bad joint: ${def.parent} -> ${def.child}`);
+
+    // Anchors are stored from each part's own center, so they turn with it.
+    const pax = def.pivot[0] - parent.cx;
+    const pay = def.pivot[1] - parent.cy;
+    const cax = def.pivot[0] - child.cx;
+    const cay = def.pivot[1] - child.cy;
+    const rest = Math.hypot((child.cx + cax) - (parent.cx + pax), (child.cy + cay) - (parent.cy + pay));
+    const reducedInertia = (parent.inertia * child.inertia) / (parent.inertia + child.inertia);
 
     return {
-      a,
-      b,
-      rest: Math.hypot(b.cx - a.cx, b.cy - a.cy),
+      id: def.id,
+      parent,
+      child,
+      pax,
+      pay,
+      cax,
+      cay,
+      rest,
       k: def.k,
-      c: springDamping(def.k, def.zeta, a.mass, b.mass),
+      c: springDamping(def.k, def.zeta, parent.mass, child.mass),
       maxExt: def.maxExt,
+      kAng: reducedInertia * def.freq * def.freq,
+      cAng: 2 * def.azeta * reducedInertia * def.freq,
       lastExt: 0,
+      lastAngle: 0,
     };
   });
 
   const torso = bodyById.get("torso");
-  const bow = bodyById.get("bow");
-  const head = bodyById.get("head");
-
-  const poseLinks = POSE_TETHER_DEFS.map((def) => {
-    const body = bodyById.get(def.id);
-    if (!body) throw new Error(`Bad pose tether: ${def.id}`);
-
-    return {
-      body,
-      // Upright rest offset from the torso center. This offset does not
-      // rotate with the torso, so a torso tilt relaxes on its own spring.
-      rx: body.cx - torso.cx,
-      ry: body.cy - torso.cy,
-      k: def.k,
-      c: springDamping(def.k, def.zeta, torso.mass, body.mass),
-      maxExt: def.maxExt,
-      lastExt: 0,
-    };
-  });
 
   /* ------------------------------------------------------------------ *
    * View mapping: design units -> stage pixels
@@ -303,57 +285,60 @@
   /* ------------------------------------------------------------------ *
    * Forces
    * ------------------------------------------------------------------ */
-  function applyLink(link) {
-    const { a, b } = link;
+  function applyJoint(joint, boost) {
+    const { parent, child } = joint;
 
-    let dx = b.x - a.x;
-    let dy = b.y - a.y;
+    // World pivot points, each carried by its own part.
+    const pc = Math.cos(parent.a);
+    const ps = Math.sin(parent.a);
+    const px = parent.x + joint.pax * pc - joint.pay * ps;
+    const py = parent.y + joint.pax * ps + joint.pay * pc;
+
+    const cc = Math.cos(child.a);
+    const cs = Math.sin(child.a);
+    const cx = child.x + joint.cax * cc - joint.cay * cs;
+    const cy = child.y + joint.cax * cs + joint.cay * cc;
+
+    const rpx = px - parent.x;
+    const rpy = py - parent.y;
+    const rcx = cx - child.x;
+    const rcy = cy - child.y;
+
+    // Elastic bone: pull the two pivot points back together when stretched.
+    const dx = cx - px;
+    const dy = cy - py;
     const dist = Math.hypot(dx, dy) || 1e-6;
     const nx = dx / dist;
     const ny = dy / dist;
-    const extension = dist - link.rest;
-    link.lastExt = extension;
+    const extension = dist - joint.rest;
+    joint.lastExt = extension;
 
-    const relativeSpeed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-    const clampedExtension = clamp(extension, -link.maxExt, link.maxExt);
-    let pull = link.k * clampedExtension + link.c * relativeSpeed;
-    pull = clamp(pull, -MAX_LINK_FORCE, MAX_LINK_FORCE);
+    const pivx = parent.vx - parent.omega * rpy;
+    const pivy = parent.vy + parent.omega * rpx;
+    const civx = child.vx - child.omega * rcy;
+    const civy = child.vy + child.omega * rcx;
+    const relativeSpeed = (civx - pivx) * nx + (civy - pivy) * ny;
 
-    // Positive pull drags a toward b and b toward a.
-    const fx = pull * nx;
-    const fy = pull * ny;
+    let pull = joint.k * boost * clamp(extension, -joint.maxExt, joint.maxExt) + joint.c * boost * relativeSpeed;
+    pull = clamp(pull, -MAX_JOINT_FORCE, MAX_JOINT_FORCE);
 
-    a.fx += fx;
-    a.fy += fy;
-    b.fx -= fx;
-    b.fy -= fy;
-  }
+    // Positive pull means stretched: move the child toward the parent.
+    const fx = -pull * nx;
+    const fy = -pull * ny;
+    child.fx += fx;
+    child.fy += fy;
+    parent.fx -= fx;
+    parent.fy -= fy;
+    child.torque += rcx * fy - rcy * fx;
+    parent.torque -= rpx * fy - rpy * fx;
 
-  function applyPoseTether(tether) {
-    const body = tether.body;
-    const targetX = torso.x + tether.rx;
-    const targetY = torso.y + tether.ry;
-
-    const dx = body.x - targetX;
-    const dy = body.y - targetY;
-    const dist = Math.hypot(dx, dy) || 1e-6;
-    const nx = dx / dist;
-    const ny = dy / dist;
-    tether.lastExt = dist;
-
-    const relativeSpeed = (body.vx - torso.vx) * nx + (body.vy - torso.vy) * ny;
-
-    let pull = tether.k * clamp(dist, 0, tether.maxExt) + tether.c * relativeSpeed;
-    pull = clamp(pull, -MAX_POSE_FORCE, MAX_POSE_FORCE);
-
-    // Pull the part toward its target point, and pull the torso the other way.
-    const fx = pull * nx;
-    const fy = pull * ny;
-
-    body.fx -= fx;
-    body.fy -= fy;
-    torso.fx += fx;
-    torso.fy += fy;
+    // Hinge: keep the child at its rest angle relative to the parent.
+    const deltaAngle = child.a - parent.a;
+    joint.lastAngle = deltaAngle;
+    const relativeOmega = child.omega - parent.omega;
+    const hinge = (joint.kAng * deltaAngle + joint.cAng * relativeOmega) * boost;
+    child.torque -= hinge;
+    parent.torque += hinge;
   }
 
   function applyPointerForce(dt, now) {
@@ -387,18 +372,18 @@
     }
 
     // The grabbed part gets the full pull, at the grabbed point so an
-    // off-center grab can turn it. The other parts share the pull at a
-    // lower rate so the whole puppet travels with the pointer.
+    // off-center grab can turn it. The rest of the body is pulled through
+    // the joints. A weaker pull on the torso helps the whole body travel
+    // with the pointer while limbs still stretch, swing and catch up.
     const fx = ax * grabbed.mass;
     const fy = ay * grabbed.mass;
     grabbed.fx += fx;
     grabbed.fy += fy;
     grabbed.torque += rx * fy - ry * fx;
 
-    for (const body of bodies) {
-      if (body === grabbed) continue;
-      body.fx += ax * DRAG_ASSIST * body.mass;
-      body.fy += ay * DRAG_ASSIST * body.mass;
+    if (grabbed !== torso) {
+      torso.fx += ax * DRAG_ASSIST * torso.mass;
+      torso.fy += ay * DRAG_ASSIST * torso.mass;
     }
   }
 
@@ -409,11 +394,15 @@
       body.torque = 0;
     }
 
-    for (const link of links) applyLink(link);
-    for (const tether of poseLinks) applyPoseTether(tether);
+    for (const joint of joints) {
+      const boost = drag && (joint.parent === drag.body || joint.child === drag.body) ? FOLLOW_BOOST : 1;
+      applyJoint(joint, boost);
+    }
 
     for (const body of bodies) {
-      // Spring the part back toward its upright starting angle.
+      // Only the torso has its own upright spring. The other parts keep
+      // their rest angle through their joint hinges, so they follow the
+      // body and swing as arms, hands, hips, legs and head.
       if (body.kAng > 0) {
         body.torque -= body.kAng * body.a + body.cAng * body.omega;
       }
@@ -422,15 +411,6 @@
       body.fx -= body.mass * LINEAR_DAMPING * body.vx;
       body.fy -= body.mass * LINEAR_DAMPING * body.vy;
       body.torque -= body.inertia * ANGULAR_DAMPING * body.omega;
-    }
-
-    // Keep the bow aligned to the head with its own bounce.
-    {
-      const kB = bow.inertia * BOW_FOLLOW_FREQ * BOW_FOLLOW_FREQ;
-      const cB = 2 * BOW_FOLLOW_ZETA * bow.inertia * BOW_FOLLOW_FREQ;
-      const bowTorque = kB * (bow.a - head.a) + cB * (bow.omega - head.omega);
-      bow.torque -= bowTorque;
-      head.torque += bowTorque;
     }
 
     if (drag) applyPointerForce(dt, now);
@@ -463,8 +443,10 @@
       motion += Math.abs(body.omega) * body.rg * 0.6;
     }
     motion /= bodies.length;
-    for (const link of links) motion += Math.abs(link.lastExt) * 0.08;
-    for (const tether of poseLinks) motion += Math.abs(tether.lastExt) * 0.08;
+    for (const joint of joints) {
+      motion += Math.abs(joint.lastExt) * 0.08;
+      motion += Math.abs(joint.lastAngle) * joint.child.rg * 0.08;
+    }
     return motion;
   }
 
@@ -647,12 +629,12 @@
 
     accumulator += dt;
     let steps = 0;
-    while (accumulator >= STEP && steps < 8) {
+    while (accumulator >= STEP && steps < 16) {
       stepPhysics(STEP, now);
       accumulator -= STEP;
       steps++;
     }
-    if (steps === 8) accumulator = 0;
+    if (steps === 16) accumulator = 0;
 
     render();
 
