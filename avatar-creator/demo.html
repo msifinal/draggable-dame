@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151b1e">
+  <title>Dame avatar creator demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #151b1e;
+      color: #dfe8e2;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px;
+    }
+    .card {
+      width: min(360px, 100%);
+      padding: 12px 12px 16px;
+      border: 1px solid #2c3a3f;
+      border-radius: 16px;
+      background: #1b2428;
+    }
+    .card h2 {
+      margin: 4px 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .host {
+      min-height: 440px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h2>Dame preset (saved)</h2>
+      <div class="host" id="one"></div>
+    </section>
+    <section class="card">
+      <h2>Val preset</h2>
+      <div class="host" id="two"></div>
+    </section>
+  </main>
+  <script type="module">
+    import { createAvatarCreator } from "./avatar-creator.js";
+
+    const one = createAvatarCreator(document.getElementById("one"), {
+      preset: "dame",
+      state: null,
+      storageKey: "dameAvatarDemo.one",
+      panel: true,
+      panelOpen: false,
+      uiVisible: true,
+      svgRoot: null,
+      varsTarget: null,
+      label: "Dame preset avatar",
+      onChange: null,
+      onPanelToggle: null,
+    });
+    const two = createAvatarCreator(document.getElementById("two"), {
+      preset: "val",
+      state: null,
+      storageKey: null,
+      panel: true,
+      panelOpen: false,
+      uiVisible: true,
+      svgRoot: null,
+      varsTarget: null,
+      label: "Val preset avatar",
+      onChange: null,
+      onPanelToggle: null,
+    });
+
+    // Handy for trying the API from the console.
+    window.avatars = { one, two };
+  </script>
+</body>
+</html>

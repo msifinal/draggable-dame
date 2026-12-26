@@ -1,0 +1,31 @@
+{
+  "name": "dame-avatar-creator",
+  "version": "1.0.0",
+  "description": "Reusable cartoon avatar creator: a puppet avatar built from geometric parts, with palettes, presets and a Customize panel.",
+  "type": "module",
+  "main": "./avatar-creator.js",
+  "exports": {
+    ".": "./avatar-creator.js"
+  },
+  "files": [
+    "avatar-creator.js",
+    "README.md",
+    "demo.html",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "avatar",
+    "avatar-creator",
+    "svg",
+    "puppet",
+    "customization"
+  ],
+  "author": "msifinal",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/msifinal/draggable-dame.git",
+    "directory": "avatar-creator"
+  }
+}

@@ -112,6 +112,22 @@ The switcher has a fourth box with a hair-only icon (plain hair cap, no bow) tha
 | Phone | Button visible, panel closed at first, sheet fits with no sideways scroll and scrolls inside. | **Pass.** At 390 x 844 the sheet opens at x 10, y 360, 370 wide and 422 tall; the content is 574 tall and scrolls inside the sheet; page scroll width 390 equals the window width. |
 | Switcher and errors | Four boxes fit; no page errors. | **Pass.** Boxes at 1440 x 810 sit at x 593, 659, 725, 791 (56 px each); at 390 x 844 at x 80, 140, 200, 260 (50 px each). No page errors in any step. |
 
+## Avatar creator module
+
+The Custom puppet, its Customize panel, palettes, presets and saving now live in `avatar-creator/avatar-creator.js`, a reusable ES module (see `avatar-creator/README.md`). It has no hidden defaults: every option is required, and the starting look must be a preset name or a full look (see `AGENTS.md`). The game imports it and passes the rig as `svgRoot`, so the module inserts the artwork into the rig and the physics still moves its parts. Panel and filter styles come from the module. `avatar-creator/demo.html` uses the module on its own with two avatars on one page.
+
+| Check | Pass looks like | Result |
+|-------|-----------------|--------|
+| Game uses the module | Custom puppet, Customize button and panel come from the module; saved looks still load. | **Pass.** 13 parts inserted into the rig with prefixed gradient ids (`da1-`). Button hidden for Dame, shown for Custom; panel opens at 1166, 117, 258 x 576 on 1440 x 810. Val preset sets the right groups and root colours (switcher icon follows). A look saved under the old key came back after reload; an older saved Pixie look also loaded. |
+| Drag still poses | Physics still move the module's parts. | **Pass.** Right hand lifted 150 px: handR -132°, sleeveR -109.7°, torso -31.6°; all parts settle back to rest 4.5 s after release. |
+| Phone | Panel is a sheet that scrolls inside. | **Pass.** At 390 x 844 the sheet opens at x 10, y 360, 370 x 422, content 574 tall; page width 390. |
+| Two on one page | Gradient ids and colours stay separate per avatar. | **Pass.** Demo page: 23 ids, all unique; fills point to `url(#da1-cSkin)` and `url(#da2-cSkin)`; hair colour auburn on one, dark brown on two; both looked right in a screenshot. |
+| API | `setState`, `applyPreset`, `reset`, `setPanelOpen`, `destroy` behave and bad values are rejected or clamped. | **Pass.** `setState({torso: "dame", hairStyle: "short", width: 110})` swaps the groups, sets width fit 1.1 and sets preset to custom; `applyPreset("pixie")` and `reset()` give the right looks; `hairColor: 99`, `faceStyle: "nope"`, `preset: "nope"` are ignored and `width: 1000` clamps to 120; after `destroy()` the other avatar and the shared style stay; the toggle opens the panel. |
+| Saving per key | A look saved under `storageKey` comes back after reload. | **Pass.** Demo avatar one kept torso: Tank after a reload. |
+| Node | The module imports in Node without a DOM and the helpers work. | **Pass.** Exports: `AVATAR_GROUPS`, `AVATAR_PRESETS`, `AVATAR_SLIDERS`, `AVATAR_STYLES`, `avatarColours`, `createAvatarCreator`, `isFullLook`, `normalizeAvatar`. `normalizeAvatar(look, base)` needs a full base and clamps width to 120; `avatarColours` needs a full look and gives the Val palette; there is no default look export. |
+| No defaults | Missing, unknown or bad options and missing looks throw clear errors; nothing falls back silently. | **Pass.** In the browser: empty options, a missing key, an unknown key, no preset or state, a partial state without a preset, a bad preset, a null label, a label with `svgRoot`, a non-`<svg>` `svgRoot`, `panel: false` with `panelOpen: true` or `uiVisible: true`, an empty storage key, a non-function callback and a bad `varsTarget` all throw `TypeError` with a message. A full look in `state` with `preset: null` works. With explicit callbacks, `onPanelToggle` and `onChange` fire. `AGENTS.md` states the rule. |
+| Errors | No page errors. | **Pass.** None on the game page or the demo page in any step. |
+
 ## Result
 
 All 12 checks pass for all four puppets, and Pixie matches her reference. The characters are simplified geometric interpretations, not duplicates of the reference drawing.
